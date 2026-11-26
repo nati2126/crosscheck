@@ -41,3 +41,89 @@ def test_stage_headers_port_installs_none(tmp_path: Path) -> None:
     assert sorted(p.name for p in got) == ["Basic.h", "CUnit.h"]
     assert (inc / "CUnit.h").read_text() == "generated"
     assert stage_headers("CUnit/CUnit.h", stage, [src, build]) == []  # already there
+
+
+BOOST_README = """# Boost
+```bash
+mkdir -p ~/qnx_workspace && cd ~/qnx_workspace
+git clone https://github.com/qnx-ports/build-files.git
+git clone https://github.com/boostorg/boost.git
+
+cd boost
+git checkout boost-1.82.0
+git submodule update --init --recursive
+cd tools/build && git apply ../../../build-files/ports/boost/tools_qnx.patch && cd -
+
+# Apply SA_RESTART patch to asio
+cd libs/asio && git apply ../../../build-files/ports/boost/asio_1.82.0_qnx.patch
+cd ~/qnx_workspace
+
+make -C build-files/ports/boost/ install QNX_PROJECT_ROOT="$(pwd)/boost" -j4
+```
+"""
+
+
+def test_port_setup_reads_the_readme_steps(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(BOOST_README)
+    s = deps.port_setup(tmp_path)
+    assert s is not None and s.special
+    assert (s.url, s.ref, s.submodules) == ("https://github.com/boostorg/boost",
+                                            "boost-1.82.0", True)
+    assert s.patches == [("tools/build", "ports/boost/tools_qnx.patch"),
+                         ("libs/asio", "ports/boost/asio_1.82.0_qnx.patch")]
+
+
+def test_port_setup_plain_clone(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(
+        "```\ngit clone -b v3.6.0 https://github.com/qnx-ports/Catch2.git\n"
+        "make -C build-files/ports/Catch2 install\n```\n")
+    s = deps.port_setup(tmp_path)
+    assert s is not None and not s.special and s.branch == "v3.6.0"
+
+
+def test_a_built_dependency_is_reused(tmp_path: Path) -> None:
+    """The second library that needs a port gets a copy of the first build."""
+    import os
+    import shutil
+    if not shutil.which("make") or not shutil.which("git"):
+        pytest.skip("needs make and git")
+    bf = tmp_path / "build-files"
+    cpu = bf / "ports" / "dep" / "nto-x86_64-o"
+    cpu.mkdir(parents=True)
+    (bf / "ports" / "dep" / "README.md").write_text("git clone https://github.com/x/dep.git\n")
+    (cpu / "Makefile").write_text("install:\n\tmkdir -p $(INSTALL_ROOT_nto)/usr/lib\n"
+                                  "\techo built >> $(INSTALL_ROOT_nto)/usr/lib/libdep.so\n")
+    (tmp_path / "dep").mkdir()
+    env = dict(os.environ)
+    for n in (1, 2):
+        stage = tmp_path / f"stage{n}"
+        log = tmp_path / f"dep{n}.log"
+        assert deps.ensure_port("dep", stage, env, log, bf) == ("dep", "")
+        assert (stage / "usr/lib/libdep.so").read_text() == "built\n"  # built once
+    assert "was built before" in (tmp_path / "dep2.log").read_text()
+
+
+def test_port_setup_prefers_the_ports_own_repository(tmp_path: Path) -> None:
+    port = tmp_path / "freetype"
+    port.mkdir()
+    (port / "README.md").write_text(
+        "```\ngit clone -b 1.7.0 https://github.com/mesonbuild/meson.git\n"
+        "git clone https://github.com/freetype/freetype.git && cd freetype\n"
+        "git checkout VER-2-13-3\n```\n")
+    s = deps.port_setup(port)
+    assert s is not None and (s.url, s.ref) == ("https://github.com/freetype/freetype",
+                                                "VER-2-13-3")
+
+
+def test_port_setup_clone_with_options_and_comments(tmp_path: Path) -> None:
+    port = tmp_path / "protobuf"
+    port.mkdir()
+    (port / "README.md").write_text(
+        "```\ngit clone https://github.com/qnx-ports/build-files.git\n"
+        "# Clone protobuf\n"
+        "git clone --recurse-submodules https://github.com/qnx-ports/protobuf.git\n"
+        "#git clone --recurse-submodules https://github.com/qnx-ports/protobuf.git -b old\n"
+        "```\n")
+    s = deps.port_setup(port)
+    assert s is not None and (s.url, s.submodules) == ("https://github.com/qnx-ports/protobuf",
+                                                       True)

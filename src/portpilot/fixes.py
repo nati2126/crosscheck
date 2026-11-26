@@ -428,6 +428,99 @@ def _dumpmachine_fixes(root: Path) -> list[Fix]:
     return out
 
 
+_IF_LINE = re.compile(r"^\s*(?:else)?if\s*\(", re.I)
+_ID_IS_GNU = re.compile(r'(?P<var>"?\$\{CMAKE_(?:C|CXX)_COMPILER_ID\}"?|'
+                        r'\bCMAKE_(?:C|CXX)_COMPILER_ID)\s+STREQUAL\s+"?GNU"?(?![\w|])')
+_IS_GNU = re.compile(r"\bCMAKE_COMPILER_IS_GNU(?P<lang>CC|CXX)\b")
+_REJECTS_COMPILER = re.compile(r"\bQCC\b|compiler", re.I)
+
+
+def compiler_id_fixes(root: Path, file: str) -> list[Fix]:
+    """The project stops at configure because it knows GNU, Clang and MSVC but not QCC, the
+    id CMake gives qcc (Dobby: 'Compiler QCC not configured'; SPTAG: 'Unrecognized compiler
+    (use GCC or MSVC)'). qcc is gcc underneath: accept QCC wherever that file accepts GNU."""
+    rel = rel_in_root(root, file)
+    if rel is None or not rel.endswith((".txt", ".cmake")):
+        return []
+    out = []
+    for i, ln in enumerate(_read_lines(root / rel), 1):
+        if not _IF_LINE.match(ln) or "QCC" in ln:
+            continue
+        if m := _ID_IS_GNU.search(ln):
+            old, new = m.group(0), f'{m.group("var")} MATCHES "^(GNU|QCC)$"'
+        elif m := _IS_GNU.search(ln):
+            lang = "C" if m.group("lang") == "CC" else "CXX"
+            old, new = m.group(0), f'({m.group(0)} OR CMAKE_{lang}_COMPILER_ID STREQUAL "QCC")'
+        else:
+            continue
+        out.append(Fix("qcc-compiler-id", "source", "accept QCC where the project accepts GNU",
+                       "CMake identifies qcc as QCC, not GNU; qcc is gcc underneath",
+                       path=rel, line=i, old=old, new=new))
+    return out
+
+
+_ADD_EXE = re.compile(r"add_executable\s*\(\s*\"?(?P<t>[\w.+-]+)", re.I)
+_BUILD_RUN_OPTION = re.compile(r"option\s*\(\s*(?P<opt>\w*(?:POST_BUILD\w*TEST|TESTS?_(?:ON|AT|"
+                               r"AFTER)_BUILD|RUN_TESTS?_ON_BUILD)\w*)", re.I)
+# host tools a build may call, and the Ubuntu package that provides each
+HOST_TOOL_PACKAGES = {"protoc": "protobuf-compiler", "flex": "flex", "bison": "bison",
+                      "gperf": "gperf", "xxd": "xxd", "doxygen": "doxygen", "ragel": "ragel",
+                      "swig": "swig", "nasm": "nasm", "yasm": "yasm", "perl": "perl"}
+
+
+def _project_executables(root: Path) -> set[str]:
+    names: set[str] = set()
+    for f in iter_cmake_files(root):
+        names.update(m.group("t") for m in _ADD_EXE.finditer(
+            f.read_text(encoding="utf-8", errors="replace")))
+    return names
+
+
+def build_runs_tests_options(root: Path) -> list[str]:
+    """CMake options that run the test programs as part of the build (jsoncpp's
+    JSONCPP_WITH_POST_BUILD_UNITTEST)."""
+    opts: list[str] = []
+    for f in iter_cmake_files(root):
+        for m in _BUILD_RUN_OPTION.finditer(f.read_text(encoding="utf-8", errors="replace")):
+            if m.group("opt") not in opts:
+                opts.append(m.group("opt"))
+    return opts
+
+
+_EXAMPLE_OPTION = re.compile(r"option\s*\(\s*(?P<opt>\w*EXAMPLES?)\b", re.I)
+
+
+def example_options(root: Path) -> list[str]:
+    """CMake options that build example programs (ZYDIS_BUILD_EXAMPLES)."""
+    opts: list[str] = []
+    for f in iter_cmake_files(root):
+        for m in _EXAMPLE_OPTION.finditer(f.read_text(encoding="utf-8", errors="replace")):
+            if m.group("opt") not in opts:
+                opts.append(m.group("opt"))
+    return opts
+
+
+def command_not_found(root: Path, d: Diagnostic, kb: KnowledgeBase) -> list[Fix] | Unfixed:
+    """A build step ran a program the host does not have (make: Error 127)."""
+    cmd = d.symbol
+    if cmd in _project_executables(root):
+        opts = build_runs_tests_options(root) if "test" in cmd.lower() else []
+        if opts:
+            rid = "build-runs-target-program"
+            return [Fix(rid, "port", f"do not run the tests during the build ({o}=OFF)",
+                        f"the build runs {cmd}, a QNX program, on the build host",
+                        Setting(f"-D{o}=OFF", "test programs only run on the QNX target",
+                                rid, _src(kb, rid)), field="cmake_args") for o in opts]
+        return Unfixed(d, "build-runs-target-program",
+                       f"the build runs {cmd}, a program it builds for QNX, on the build host: "
+                       "a cross build needs a host copy of it (build the project natively "
+                       "first and point the build at that program)")
+    pkg = HOST_TOOL_PACKAGES.get(cmd)
+    return Unfixed(d, "host-tool-missing",
+                   f"the build needs the host tool {cmd}"
+                   + (f": sudo apt install {pkg}" if pkg else ""))
+
+
 def _alloca_dup_fix(root: Path, rel: str, sym: str) -> Fix | None:
     return _after_includes(root, rel, ALLOCA_DUP_SHIM, "gnu-alloca-dup",
                            f"define {sym} for QNX (stack copy, as in glibc)",
@@ -532,6 +625,17 @@ def from_diagnostics(diags: Iterable[Diagnostic], kb: KnowledgeBase, sdp: SdpInd
         elif d.kind == "cmake-error" and (dms := _dumpmachine_fixes(root)):
             for f in dms:
                 add(f)
+        elif (d.kind == "cmake-error" and _REJECTS_COMPILER.search(d.message)
+              and (cid := compiler_id_fixes(root, d.file))):
+            for f in cid:
+                add(f)
+        elif d.kind == "command-not-found":
+            res = command_not_found(root, d, kb)
+            if isinstance(res, Unfixed):
+                unfixed.append(res)
+            else:
+                for f in res:
+                    add(f)
         elif (d.kind == "missing-library" and d.symbol in OPTIONAL_ABSENT
               and (opt := _libc_only_fixes(root, d.symbol, "link-optional-absent",
                                            OPTIONAL_ABSENT[d.symbol]))):

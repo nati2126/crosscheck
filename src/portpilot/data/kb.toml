@@ -84,6 +84,15 @@ url = "https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst"
 [sources.gt-F015]
 title = "Ground truth F-015: QNX strtod is one ULP off for the largest subnormal and returns inf for DBL_MAX"
 url = "docs/ground-truth.md#f-015"
+[sources.gt-F019]
+title = "Ground truth F-019: projects that reject the compiler id QCC"
+url = "docs/ground-truth.md#f-019"
+[sources.gt-F020]
+title = "Ground truth F-020: build steps that run a program on the build host"
+url = "docs/ground-truth.md#f-020"
+[sources.gt-F021]
+title = "Ground truth F-021: only the tests or examples fail to build"
+url = "docs/ground-truth.md#f-021"
 [sources.gt-F014]
 title = "Ground truth F-014: sockaddr has sin_len, but QNX defines neither BSD nor __APPLE__"
 url = "docs/ground-truth.md#f-014"
@@ -778,3 +787,63 @@ fix = "rule"
 severity = "fix"
 trigger = "build"   # found by the guard scan in fixes.py before the first build; it compiles either way
 sources = ["sdp", "gt-F014"]
+
+[[rule]]
+id = "qcc-compiler-id"
+title = "the project accepts GNU, Clang or MSVC but not QCC"
+category = "Build configuration"
+linux = "if(CMAKE_CXX_COMPILER_ID STREQUAL \"GNU\") ... else() message(FATAL_ERROR \"unsupported compiler\")"
+qnx = "CMake identifies qcc as QCC; it is gcc underneath"
+strategy = "Accept QCC where the project accepts GNU, in the CMake file that stopped."
+fix = "rule"
+severity = "fix"
+trigger = "build"
+sources = ["gt-F019"]
+
+[[rule]]
+id = "build-runs-target-program"
+title = "a build step runs a program built for QNX on the build host"
+category = "Build configuration"
+linux = "native build: the test program or code generator runs right after it is linked"
+qnx = "a cross-compiled program cannot run on the host: make Error 127 ('not found')"
+strategy = "Turn off options that run tests during the build; a code generator the project builds needs a native build first."
+fix = "rule"
+severity = "fix"
+trigger = "build"
+sources = ["gt-F020"]
+
+[[rule]]
+id = "host-tool-missing"
+title = "the build needs a tool the host does not have"
+category = "Build configuration"
+linux = "the tool is installed on the developer's machine"
+qnx = "same on the QNX build host: the cross build runs host tools (protoc, flex, bison...)"
+strategy = "Install the tool on the build host; PortPilot names the Ubuntu package."
+fix = "manual"
+severity = "blocker"
+trigger = "build"
+sources = ["gt-F020"]
+
+[[rule]]
+id = "tests-do-not-build"
+title = "the library builds, its tests do not"
+category = "Testing"
+linux = "tests build with the library"
+qnx = "test code or a bundled test framework does not build for QNX"
+strategy = "Build the library without its tests and report that no tests were built, with the first error."
+fix = "rule"
+severity = "warn"
+trigger = "build"
+sources = ["gt-F021"]
+
+[[rule]]
+id = "examples-off"
+title = "only example programs fail to build"
+category = "Build configuration"
+linux = "examples build by default"
+qnx = "an example uses a platform check that does not know QNX"
+strategy = "Set the project's examples option to OFF; examples are not part of the library."
+fix = "rule"
+severity = "fix"
+trigger = "build"
+sources = ["gt-F021"]

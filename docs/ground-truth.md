@@ -201,6 +201,45 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
   headers as driver-kit only; an AI edit is rejected for a new error in any header
   the edited file includes, not only in the file.
 
+<a id="f-019"></a>
+## F-019: projects that reject the compiler id QCC
+
+- **Symptom:** in the 50-library run, Dobby stops at configure with `Compiler QCC not
+  configured` and SPTAG with `Unrecognized compiler (use GCC or MSVC)!`: an `if/elseif` chain
+  on `CMAKE_CXX_COMPILER_ID` knows GNU, Clang and MSVC.
+- **Fact:** CMake identifies `qcc`/`q++` as `QCC` (SDP 8.0: `CMAKE_CXX_COMPILER_ID=QCC`); the
+  compiler underneath is gcc 12 and takes gcc's options.
+- **PortPilot:** rule `qcc-compiler-id`. In the CMake file that stopped, `... STREQUAL "GNU"`
+  becomes `MATCHES "^(GNU|QCC)$"` and `CMAKE_COMPILER_IS_GNUCXX` becomes
+  `(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID STREQUAL "QCC")`. The rebuild checks it.
+  Not fixed: a check inside a dependency the build downloads (libigl's embree).
+
+<a id="f-020"></a>
+## F-020: build steps that run a program on the build host
+
+- **Symptom:** jsoncpp and OpenCC stop with `make: *** [...] Error 127` and
+  `/bin/sh: 1: ../../bin/jsoncpp_test: not found`; nanopb with
+  `FileNotFoundError: ... 'protoc'`. Before this rule PortPilot said "build failed without a
+  parsable error".
+- **Fact:** Error 127 is "command not found". jsoncpp runs its test program after linking
+  (`JSONCPP_WITH_POST_BUILD_UNITTEST`, default ON); OpenCC runs its `opencc_dict` tool to
+  build dictionaries. Both are QNX programs, which cannot run on the Linux host. nanopb's
+  generator calls the host's `protoc`.
+- **PortPilot:** rule `build-runs-target-program`: a test program run during the build gets
+  its option turned off; a tool the project builds and runs is reported (it needs a native
+  build first). Rule `host-tool-missing` names the tool and its Ubuntu package.
+
+<a id="f-021"></a>
+## F-021: only the tests or examples fail to build
+
+- **Symptom:** the library builds, but GSL's tests stop on `-Werror=unused-variable`
+  (`span_tests.cpp`), leveldb's bundled gmock does not link, and zydis's example
+  `ZydisPerfTest.c` has `#error "Unsupported platform detected"`.
+- **PortPilot:** when every remaining error is in test code (a test file or folder, or a
+  test framework library), rule `tests-do-not-build` builds the library without its tests and
+  the report says why. When every error is in `examples/`, rule `examples-off` sets the
+  project's examples option to OFF.
+
 <a id="sdp-inventory"></a>
 ## SDP inventory (from `portpilot sdp-index`)
 

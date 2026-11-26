@@ -10,13 +10,16 @@ where the library's own CMake configure finds it.
 from __future__ import annotations
 
 import os
+import posixpath
 import re
 import shutil
 import subprocess
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
-_CLONE = re.compile(r"git clone\s+(?:(?:-b|--branch)\s+(?P<branch>\S+)\s+)?"
+_CLONE = re.compile(r"git clone\s+(?:(?:-b|--branch)\s+(?P<branch>\S+)\s+|"
+                    r"(?P<opt>--?[\w-]+(?:=\S+)?)\s+)*"  # --recurse-submodules (protobuf)
                     r"(?P<url>https://\S+?)(?:\.git)?(?=\s|$)")
 
 MUSLFLT_URL = "https://github.com/qnx-ports/muslflt.git"
@@ -87,13 +90,129 @@ PACKAGE_PORTS = {"jpeg": "libjpeg-turbo", "expat": "libexpat", "gtest": "googlet
 
 def port_source(port_dir: Path) -> tuple[str, str] | None:
     """(clone URL, branch or "") of a port's source, from its README's workspace setup."""
+    s = port_setup(port_dir)
+    return (s.url, s.branch) if s else None
+
+
+@dataclass
+class Setup:
+    """How a port's README prepares its source after the clone (boost: check out a tag,
+    fetch submodules, apply two patches from build-files)."""
+    url: str
+    branch: str = ""
+    ref: str = ""  # git checkout <ref>
+    submodules: bool = False
+    patches: list[tuple[str, str]] = field(default_factory=list)  # (dir in source, patch)
+
+    @property
+    def special(self) -> bool:
+        return bool(self.ref or self.submodules or self.patches)
+
+
+_FENCE = re.compile(r"^```[^\n]*\n(.*?)^```", re.M | re.S)
+_IN_BUILD_FILES = re.compile(r"(?:^|/)build-files/(?P<rel>ports/\S+\.(?:patch|diff))$")
+
+
+def port_setup(port_dir: Path) -> Setup | None:
+    """The source setup steps of a port's README: the first code block that clones the
+    source, read command by command (`cd` tracked) for git checkout, git submodule update and
+    git apply of patches that live in build-files."""
     readme = port_dir / "README.md"
     if not readme.is_file():
         return None
-    for m in _CLONE.finditer(readme.read_text(encoding="utf-8", errors="replace")):
-        if not m.group("url").rstrip("/").endswith("build-files"):
-            return m.group("url"), m.group("branch") or ""
+    text = readme.read_text(encoding="utf-8", errors="replace")
+
+    def repo(url: str) -> str:
+        return url.rstrip("/").split("/")[-1].lower()
+
+    live = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
+    sources = [m.group("url") for m in _CLONE.finditer(live)
+               if repo(m.group("url")) != "build-files"]
+    # freetype's README clones meson (its build tool) first: prefer the port's own repo
+    named = [u for u in sources if repo(u) == port_dir.name.lower()]
+    want = named[0] if named else sources[0] if sources else ""
+    for block in [*_FENCE.findall(text), text]:
+        cmds = [c.strip() for ln in block.splitlines() for c in ln.split("&&")]
+        setup, src, cwd, prev = None, "", "", ""
+        for c in cmds:
+            c = c.split(" #")[0].strip()
+            if c.startswith("#"):
+                continue
+            if setup is None:
+                m = _CLONE.search(c)
+                if m and m.group("url") == want:
+                    setup = Setup(m.group("url"), m.group("branch") or "",
+                                  submodules="--recurse-submodules" in c)
+                    rest = c[m.end():].split()
+                    src = rest[0] if rest else m.group("url").rstrip("/").split("/")[-1]
+                continue
+            if c.startswith("cd"):
+                arg = c[2:].strip() or "~"
+                new = cwd if arg == "-" else "" if arg.startswith(("~", "/", "$")) \
+                    else posixpath.normpath(posixpath.join(cwd, arg)).removeprefix(".")
+                prev, cwd = (cwd, prev) if arg == "-" else (cwd, new)
+                continue
+            in_src = cwd == src or cwd.startswith(src + "/")
+            sub = cwd[len(src):].lstrip("/") if in_src else ""
+            if c.startswith("git checkout ") and in_src and not setup.ref:
+                ref = c.split()[2]
+                if not ref.startswith("-"):
+                    setup.ref = ref
+            elif c.startswith("git submodule update") and in_src:
+                setup.submodules = True
+            elif c.startswith("git apply ") and in_src:
+                path = posixpath.normpath(posixpath.join(cwd, c.split()[-1]))
+                if m2 := _IN_BUILD_FILES.search(path):
+                    setup.patches.append((sub, m2.group("rel")))
+            elif _CLONE.search(c):
+                break  # the next repository's steps
+        if setup is not None:
+            return setup
     return None
+
+
+def _git(*args: str, cwd: Path | None = None, timeout: float = 1800) -> tuple[int, str]:
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
+                       timeout=timeout, check=False)
+    return r.returncode, (r.stderr or r.stdout).strip()
+
+
+def prepare_source(setup: Setup, dest: Path, build_files: Path) -> str:
+    """Clone and prepare a port's source as its README does. "" on success, else why."""
+    if (dest / ".portpilot-prepared").is_file():
+        return ""
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    ref = setup.ref or setup.branch
+    rc, err = _git("clone", "-q", "--depth", "1", *(["-b", ref] if ref else []),
+                   f"{setup.url}.git", str(dest))
+    if rc != 0 and setup.ref:  # a commit, not a tag or branch: full clone, then check out
+        shutil.rmtree(dest, ignore_errors=True)
+        rc, err = _git("clone", "-q", f"{setup.url}.git", str(dest))
+        if rc == 0:
+            rc, err = _git("checkout", "-q", setup.ref, cwd=dest)
+    if rc != 0:
+        return f"cannot clone {setup.url} at {ref or 'HEAD'}: {err[:200]}"
+    if setup.submodules:
+        rc, err = _git("submodule", "update", "--init", "--recursive", "--depth", "1",
+                       "-q", cwd=dest, timeout=3600)
+        if rc != 0:
+            rc, err = _git("submodule", "update", "--init", "--recursive", "-q", cwd=dest,
+                           timeout=3600)
+        if rc != 0:
+            return f"cannot fetch {setup.url}'s submodules: {err[:200]}"
+    for sub, rel in setup.patches:
+        rc, err = _git("apply", str(build_files / rel), cwd=dest / sub)
+        if rc != 0:
+            return f"the README's patch {rel} does not apply: {err[:200]}"
+    (dest / ".portpilot-prepared").write_text(f"{setup.url} {ref}\n")
+    return ""
+
+
+def _copy_tree(src: Path, dest: Path) -> None:
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(src, dest, symlinks=True, dirs_exist_ok=True)
 
 
 def _changed_tracked(repo: Path) -> set[str]:
@@ -155,21 +274,41 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
         return "", (f"no official QNX port provides {package}"
                     + ("" if build_files else " (pass --build-files to look)"))
     pdir = build_files / "ports" / port
-    srcinfo = port_source(pdir)
-    if srcinfo is None:
+    setup = port_setup(pdir)
+    if setup is None:
         return port, f"cannot tell where {port}'s source lives (no git clone in its README)"
-    url, branch = srcinfo
-    src = build_files.parent / port  # where the port's common.mk looks for it
-    if not src.is_dir():
-        cmd = ["git", "clone", "-q", "--depth", "1", *(["-b", branch] if branch else []),
-               f"{url}.git", str(src)]
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
-        if r.returncode != 0:
-            return port, f"cannot clone {url}: {r.stderr.strip()[:200]}"
     cpu = cpu_dir(pdir, arch)
     if cpu is None:
         return port, f"{port} has no {arch} build folder"
+    work = build_files.parent
+    if setup.special:  # the README checks out a tag, fetches submodules or applies patches
+        tag = re.sub(r"[^\w.-]", "_", setup.ref or setup.branch or "HEAD")
+        src = work / ".portpilot-src" / f"{port}@{tag}"
+        if why := prepare_source(setup, src, build_files):
+            return port, why
+    else:
+        src = work / port  # where the port's common.mk looks for it
+        if not src.is_dir():
+            cmd = ["git", "clone", "-q", "--depth", "1",
+                   *(["-b", setup.branch] if setup.branch else []), f"{setup.url}.git", str(src)]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+            if r.returncode != 0:
+                return port, f"cannot clone {setup.url}: {r.stderr.strip()[:200]}"
+    # each official port is built once per build-files version and architecture, then
+    # copied into every library's stage (boost takes a long time)
+    rc_bf, head = _git("rev-parse", "--short", "HEAD", cwd=build_files, timeout=30)
+    cache = work / ".portpilot-deps" / f"{port}-{arch}-{head if rc_bf == 0 else 'nogit'}"
     log.parent.mkdir(parents=True, exist_ok=True)
+    if (cache / "ok").is_file():
+        _copy_tree(cache / "stage", stage)
+        log.write_text(f"portpilot: {port} was built before; copied {cache / 'stage'} into the "
+                       "stage\n")
+        if header:
+            stage_headers(header, stage, [src, pdir / cpu])
+        return port, ""
+    final_stage, stage = stage, cache / "stage"
+    shutil.rmtree(cache, ignore_errors=True)
+    stage.mkdir(parents=True)
     before = _changed_tracked(build_files)
     qt = Path(env["QNX_TARGET"]) if env.get("QNX_TARGET") else None
     sdp_before = _tree(qt) if qt and qt.is_dir() else set()
@@ -207,6 +346,9 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
                              "existing file(s) in $QNX_TARGET: " + ", ".join(over[:20]) + "\n")
     if rc != 0:
         return port, f"building the official {port} port failed (rc={rc}); see {log}"
+    (cache / "ok").write_text(f"{port} {arch}\n")
+    _copy_tree(stage, final_stage)
+    stage = final_stage
     if header and (got := stage_headers(header, stage, [src, pdir / cpu])):
         with open(log, "a") as fh:
             fh.write(f"\nportpilot: the {port} port installs no <{header}>; copied "

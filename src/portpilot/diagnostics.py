@@ -24,9 +24,10 @@ from typing import Any
 #   link-error           any other linker error
 #   missing-package      CMake: find_package() failed
 #   cmake-error          any other CMake error
+#   command-not-found    a build step ran a program the host does not have (make Error 127)
 KINDS = ("missing-header", "implicit-decl", "undeclared", "unknown-type", "no-member",
          "compile-error", "undefined-reference", "missing-library", "duplicate-symbol",
-         "link-error", "missing-package", "cmake-error")
+         "link-error", "missing-package", "cmake-error", "command-not-found")
 
 
 @dataclass(frozen=True)
@@ -110,7 +111,18 @@ _MAKE_FAIL = re.compile(r"^g?make(?:\[\d+\])?: \*\*\* \[(?P<target>[^\]]+)\] Err
 _NOT_FOUND_PKG = re.compile(r"Could NOT find (?P<pkg>[\w:+.-]+)|"
                             r"By not providing \"Find(?P<pkg2>[\w+.-]+)\.cmake\"|"
                             r"Could not find a package configuration file provided by "
-                            r"\"(?P<pkg3>[\w+.-]+)\"")
+                            r"\"(?P<pkg3>[\w+.-]+)\"|"
+                            # a project's own find module: FindGFLAGS.cmake, FindYamlCpp.cmake
+                            r"Could not find (?!a |an |the |any )(?P<pkg4>[\w+.-]+) "
+                            r"(?:library|libraries|package|headers?)\b|"
+                            r"^(?P<pkg5>[A-Z][\w+.-]*) could not be found|"
+                            r"^(?P<pkg6>[A-Z][\w+-]*) [\d.]+ or (?:later|newer) (?:not found|"
+                            r"is required)")
+# a build step ran a program the host cannot find: a target program run on the host (Error
+# 127) or a missing host tool (nanopb's generator: FileNotFoundError ... 'protoc')
+_NOT_FOUND_CMD = re.compile(r"^/bin/sh: \d+: (?:/bin/sh: \d+: )?(?P<cmd>[^:]+): not found$|"
+                            r"^FileNotFoundError: \[Errno 2\] No such file or directory: "
+                            r"'(?P<cmd2>[^'/]+)'$")
 _NOISE = re.compile(r"^(?:collect2: error: ld returned|cc: .*\b(?:ld|cc1\w*) error \d+|"
                     r"cc1\w*: some warnings being treated as errors|compilation terminated\.|"
                     r"\S*ld: \S+: error adding symbols: DSO missing from command line)")
@@ -168,6 +180,12 @@ def parse(text: str | Iterable[str]) -> ParsedLog:
             continue
         if m := _INCLUDED.match(ln):
             included.append(m.group("loc"))
+            continue
+        if m := _NOT_FOUND_CMD.match(ln):
+            cmd = m.group("cmd") or m.group("cmd2")
+            add(Diagnostic(kind="command-not-found", severity="error", tool="make",
+                           message=f"the build ran {cmd}, which the host does not have",
+                           symbol=cmd.split("/")[-1], file=cmd, log_line=i))
             continue
         if m := _DRIVER.match(ln):  # qcc: a gcc driver option it does not pass on (F-017)
             add(Diagnostic(kind="driver-option", severity="error", message=ln, tool="cc",
@@ -246,7 +264,7 @@ def parse(text: str | Iterable[str]) -> ParsedLog:
             msg = " ".join(body)
             kind, sym = "cmake-error", ""
             if p := _NOT_FOUND_PKG.search(msg):
-                kind, sym = "missing-package", p.group("pkg") or p.group("pkg2") or p.group("pkg3")
+                kind, sym = "missing-package", next(g for g in p.groups() if g)
             gd = m.groupdict()
             add(Diagnostic(kind=kind, severity="error", message=msg, tool="cmake",
                            file=gd.get("file") or "", line=int(gd.get("line") or 0),

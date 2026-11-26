@@ -369,6 +369,28 @@ def run_port(src: str, out: Path, *, name: str | None = None, arch: str = "x86_6
             new.append(fx.Fix("tests-need-framework", "dep", f"build without tests ({pkg})",
                               run.tests_skipped))
             force_clean = True
+        if not new and testing and errs and all(_in_test_code(d) for d in errs):
+            # the library built; only its tests do not build for QNX (GSL: -Werror in a
+            # test file; leveldb: its bundled gmock): ship the library, say why no tests
+            testing = False
+            d0 = errs[0]
+            run.tests_skipped = (f"tests not built: they do not build for QNX "
+                                 f"({d0.location()} {d0.message[:100]})")
+            say(f"      {run.tests_skipped}; building the library only")
+            new.append(fx.Fix("tests-do-not-build", "dep", "build without tests",
+                              run.tests_skipped))
+            force_clean = True
+            unfixed = []
+        elif (not new and errs and all(_EXAMPLE_DIR.search(d.file or "") for d in errs)
+              and (opts := fx.example_options(srcw))):
+            for o in opts:  # zydis: only an example program does not build for QNX
+                f = fx.Fix("examples-off", "port", f"do not build the examples ({o}=OFF)",
+                           "only example programs fail to build for QNX",
+                           Setting(f"-D{o}=OFF", "examples are not part of the library",
+                                   "examples-off", fx._src(kb, "examples-off")), field="cmake_args")
+                if fx.apply(f, spec, srcw):
+                    new.append(f)
+            unfixed = []
         unfixed = [u for u in unfixed
                    if not _dep_handled(u.diagnostic, built_pkgs, tests_off=not testing)]
         for f in new:
@@ -529,6 +551,32 @@ def _bundled_test_framework(d: Any) -> str:
     name = m.group("name")
     words = set(re.split(r"[-_.]", name.lower()))
     return name if words & TEST_FRAMEWORKS or "test" in words else ""
+
+
+_EXAMPLE_DIR = re.compile(r"(?:^|/)examples?/")
+# span_tests.cpp, test_main.c, PerfTest.c; not latest.c
+_TEST_NAME = re.compile(r"(?:^|[-_.])[Tt]ests?(?:[-_.]|$)|[a-z]Tests?(?:[-_.]|$)")
+
+
+def _in_test_code(d: Any) -> bool:
+    """An error in a test file, a test folder or a test framework library (libgmock.so),
+    so the library itself built."""
+    from .qnxtests import _IN_TEST_DIR
+    if str(d.symbol).startswith("testing::"):
+        return True  # GoogleTest/GoogleMock internals
+    f = str(d.file or "")
+    if not f or _EXAMPLE_DIR.search(f):
+        return False  # examples: their own option turns them off
+    if _IN_TEST_DIR.search(f):
+        return True
+    if f.startswith("/") and "/usr/include/" in f:  # an SDP header: who included it?
+        return any(_IN_TEST_DIR.search(str(x)) or _TEST_NAME.search(Path(str(x)).name)
+                   for x in getattr(d, "included_from", ()) or ())
+    name = Path(f).name
+    if re.search(r"\.(?:so|a)(?:\.\d+)*$", name) and set(
+            re.split(r"[-_.]", name.lower().removeprefix("lib"))) & TEST_FRAMEWORKS:
+        return True  # libgtest.so, libgmock.so (not build_environment_check.cmake)
+    return bool(_TEST_NAME.search(name))
 
 
 def _dep_handled(d: Any, built_pkgs: set[str], *, tests_off: bool) -> bool:
