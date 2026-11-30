@@ -93,6 +93,9 @@ url = "docs/ground-truth.md#f-020"
 [sources.gt-F021]
 title = "Ground truth F-021: only the tests or examples fail to build"
 url = "docs/ground-truth.md#f-021"
+[sources.gt-F022]
+title = "Ground truth F-022: findings from run 2 of the 50-library batch"
+url = "docs/ground-truth.md#f-022"
 [sources.gt-F014]
 title = "Ground truth F-014: sockaddr has sin_len, but QNX defines neither BSD nor __APPLE__"
 url = "docs/ground-truth.md#f-014"
@@ -613,6 +616,54 @@ trigger = "build"   # CMake configure error + a -dumpmachine probe in the projec
 sources = ["sdp"]
 
 [[rule]]
+id = "qcc-dumpversion"
+title = "qcc does not answer -dumpversion"
+category = "Build configuration"
+linux = "exec_program(${CMAKE_CXX_COMPILER} ARGS -dumpversion ...) prints the gcc version"
+qnx = "qcc prints 'cc: no files to process' and exits 1; the gcc driver it wraps prints 12.2.0"
+strategy = "Run the probe with $QNX_HOST/usr/bin/nto<cpu>-gcc instead of qcc."
+fix = "rule"
+severity = "fix"
+trigger = "build"   # CMake configure error + a -dumpversion probe in the project's CMake
+sources = ["gt-F022", "sdp"]
+
+[[rule]]
+id = "qcc-openmp"
+title = "FindOpenMP does not know qcc"
+category = "Build configuration"
+linux = "find_package(OpenMP) finds gcc's -fopenmp, which also links libgomp"
+qnx = "qcc compiles -fopenmp but does not link libgomp, so the probe fails; the SDP ships libgomp.so.1"
+strategy = "Pass OpenMP_<lang>_FLAGS=-fopenmp and OpenMP_gomp_LIBRARY=$QNX_TARGET/<cpu>/lib/libgomp.so.1."
+fix = "rule"
+severity = "fix"
+trigger = "build"   # Could NOT find OpenMP_C / OpenMP_CXX
+sources = ["gt-F022", "sdp"]
+
+[[rule]]
+id = "sdp-include-is-implicit"
+title = "the SDP headers passed as -isystem break libc++"
+category = "Build configuration"
+linux = "CMake leaves /usr/include out of include flags: it knows the compiler searches it"
+qnx = "CMake does not know qcc searches $QNX_TARGET/usr/include, so a SYSTEM include of it becomes -isystem ahead of libc++'s c++/v1 headers: '<cstddef> tried including <stddef.h> but didn't find libc++'s'"
+strategy = "Add $QNX_TARGET/usr/include to CMAKE_<LANG>_IMPLICIT_INCLUDE_DIRECTORIES in the toolchain file."
+fix = "rule"
+severity = "fix"
+trigger = "build"
+sources = ["gt-F022"]
+
+[[rule]]
+id = "install-absolute-destination"
+title = "install() to an absolute path under the prefix"
+category = "Build configuration"
+linux = "DESTINATION ${CMAKE_INSTALL_PREFIX}/bin installs to /usr/local/bin"
+qnx = "a cross build installs into a staging folder; CMAKE_STAGING_PREFIX does not redirect an absolute DESTINATION, so it writes to the build host"
+strategy = "Make the DESTINATION relative (bin), which means the same under the prefix."
+fix = "rule"
+severity = "fix"
+trigger = "build"   # cmake_install.cmake: cannot copy file ... to "/usr/local/...": Permission denied
+sources = ["gt-F022"]
+
+[[rule]]
 id = "link-optional-absent"
 title = "an optional library the QNX ports do not provide"
 category = "Linking"
@@ -652,9 +703,9 @@ sources = ["qnx-ports"]
 id = "qcc-driver-option"
 title = "gcc driver option qcc rejects"
 category = "Compiler"
-linux = "gcc accepts -pipe and --param=NAME=V"
-qnx = "qcc passes -pipe on to cc1 (error) and knows only '--param NAME=V'"
-strategy = "In the project's CMake flags, drop -pipe and write --param NAME=V as two words."
+linux = "gcc accepts -pipe, --param=NAME=V and -march=native"
+qnx = "qcc passes -pipe on to cc1 (error), knows only '--param NAME=V', and a cross compiler has no 'native' CPU"
+strategy = "In the project's CMake flags, drop -pipe and -march=native, and write --param NAME=V as two words."
 fix = "rule"
 severity = "fix"
 trigger = "build"   # cc1: ... valid for the driver but not for C / cc: unknown option

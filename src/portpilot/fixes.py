@@ -428,6 +428,72 @@ def _dumpmachine_fixes(root: Path) -> list[Fix]:
     return out
 
 
+OPENMP_ARGS = " ".join(f"-D{k}={v}" for k, v in (
+    ("OpenMP_C_FLAGS", "-fopenmp"), ("OpenMP_CXX_FLAGS", "-fopenmp"),
+    ("OpenMP_C_LIB_NAMES", "gomp"), ("OpenMP_CXX_LIB_NAMES", "gomp"),
+    ("OpenMP_gomp_LIBRARY", "$(QNX_TARGET)/$(CPUVARDIR)/lib/libgomp.so.1")))
+_INSTALL_TO_HOST = re.compile(r"cannot (?:copy file|make directory) .* \"/usr/local[/\"]")
+_ABS_DESTINATION = re.compile(r"(?P<d>DESTINATION\s+\"?)\$\{CMAKE_INSTALL_PREFIX\}"
+                              r"(?P<s>/|(?=[\s\")]|$))")
+
+
+def install_prefix_fixes(root: Path) -> list[Fix]:
+    """`install(... DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)` is an absolute path, which
+    CMAKE_STAGING_PREFIX does not redirect: the install writes to the build host's
+    /usr/local (LightGBM). A relative DESTINATION means the same under the prefix."""
+    out = []
+    for f in iter_cmake_files(root):
+        rel = f.relative_to(root).as_posix()
+        for i, ln in enumerate(_read_lines(f), 1):
+            for m in _ABS_DESTINATION.finditer(ln):  # ${CMAKE_INSTALL_PREFIX}/bin -> bin
+                new = m.group("d") + ("" if m.group("s") else ".")  # the prefix itself -> .
+                out.append(Fix("install-absolute-destination", "source",
+                               "install relative to the prefix",
+                               "an absolute DESTINATION ignores CMAKE_STAGING_PREFIX and "
+                               "writes to the build host's /usr/local",
+                               path=rel, line=i, old=m.group(0), new=new))
+    return out
+
+
+_LIBCXX_ORDER = re.compile(r"tried including <[\w.]+> but didn't find libc\+\+'s")
+SDP_INCLUDE_IMPLICIT = "\n".join(
+    f"list(APPEND CMAKE_{lang}_IMPLICIT_INCLUDE_DIRECTORIES $ENV{{QNX_TARGET}}/usr/include)"
+    for lang in ("C", "CXX"))
+_PROBE_CALL = re.compile(r"\b(?:exec_program|execute_process)\s*\(", re.I)
+_DUMPVERSION = re.compile(r"(?<![\w-])-dump(?:full)?version\b")
+_COMPILER_VAR = re.compile(r"\$\{CMAKE_(?:C|CXX)_COMPILER\}")
+
+
+def dumpversion_fixes(root: Path) -> list[Fix]:
+    """qcc does not answer -dumpversion either ('cc: no files to process'), so a project
+    that reads the gcc version this way gets an empty string and stops (SPTAG: 'GCC version
+    must be at least 5.0!'). The gcc driver prints 12.2.0: run the probe with it."""
+    out = []
+    for f in iter_cmake_files(root):
+        lines = _read_lines(f)
+        text = "".join(lines)
+        if not _DUMPVERSION.search(text):
+            continue
+        rel = f.relative_to(root).as_posix()
+        starts = [text.count("\n", 0, m.start()) for m in _PROBE_CALL.finditer(text)]
+        for start in starts:
+            depth, end = 0, start
+            for end in range(start, len(lines)):  # to the call's closing parenthesis
+                depth += lines[end].count("(") - lines[end].count(")")
+                if depth <= 0:
+                    break
+            call = lines[start:end + 1]
+            if not _DUMPVERSION.search("".join(call)):
+                continue
+            for i, ln in enumerate(call, start + 1):
+                if m := _COMPILER_VAR.search(ln):
+                    out.append(Fix("qcc-dumpversion", "source", "ask the gcc driver for the "
+                                   "compiler version", "qcc does not support -dumpversion",
+                                   path=rel, line=i, old=m.group(0), new=QNX_GCC))
+                    break
+    return out
+
+
 _IF_LINE = re.compile(r"^\s*(?:else)?if\s*\(", re.I)
 _ID_IS_GNU = re.compile(r'(?P<var>"?\$\{CMAKE_(?:C|CXX)_COMPILER_ID\}"?|'
                         r'\bCMAKE_(?:C|CXX)_COMPILER_ID)\s+STREQUAL\s+"?GNU"?(?![\w|])')
@@ -622,13 +688,37 @@ def from_diagnostics(diags: Iterable[Diagnostic], kb: KnowledgeBase, sdp: SdpInd
                     f"{fw.group(0)} ran the cross-compiled test program on the host",
                     Setting(f"-D{var}=PRE_TEST", "test programs only run on the QNX target",
                             rid, _src(kb, rid)), field="cmake_args"))
-        elif d.kind == "cmake-error" and (dms := _dumpmachine_fixes(root)):
+        elif d.kind == "cmake-error" and (dms := _dumpmachine_fixes(root)
+                                          or dumpversion_fixes(root)):
             for f in dms:
                 add(f)
         elif (d.kind == "cmake-error" and _REJECTS_COMPILER.search(d.message)
               and (cid := compiler_id_fixes(root, d.file))):
             for f in cid:
                 add(f)
+        elif ((d.kind == "missing-package" and re.fullmatch(r"OpenMP(?:_C|_CXX)?", d.symbol))
+              or (d.kind == "cmake-error" and "openmp" in d.message.lower())):
+            # FindOpenMP's own message, or the project's (SPTAG: 'Could no find openmp!')
+            rid = "qcc-openmp"
+            add(Fix(rid, "port", "tell FindOpenMP how qcc does OpenMP",
+                    "qcc compiles -fopenmp but does not link libgomp, so FindOpenMP's probe "
+                    "fails; the SDP ships libgomp",
+                    Setting(OPENMP_ARGS, "qcc: -fopenmp to compile, libgomp from the SDP to "
+                            "link (FindOpenMP's probe does not know qcc)", rid,
+                            _src(kb, rid)), field="cmake_args"))
+        elif (d.kind == "cmake-error" and d.file.endswith("cmake_install.cmake")
+              and _INSTALL_TO_HOST.search(d.message)
+              and (ifx := install_prefix_fixes(root))):
+            for f in ifx:
+                add(f)
+        elif d.kind == "compile-error" and _LIBCXX_ORDER.search(d.message):
+            rid = "sdp-include-is-implicit"
+            add(Fix(rid, "port", "tell CMake the SDP headers are a default include folder",
+                    "the project adds $QNX_TARGET/usr/include as a SYSTEM include folder; as "
+                    "-isystem it comes before libc++'s headers, which then find the C ones",
+                    Setting(SDP_INCLUDE_IMPLICIT, "CMake does not know qcc searches "
+                            "$QNX_TARGET/usr/include by default, so it passes it as -isystem "
+                            "ahead of libc++'s headers", rid, _src(kb, rid)), field="toolchain"))
         elif d.kind == "command-not-found":
             res = command_not_found(root, d, kb)
             if isinstance(res, Unfixed):
@@ -661,6 +751,8 @@ def _driver_option_edit(opt: str) -> tuple[str, str] | None:
         return " -pipe", ""
     if opt.startswith("--param="):  # qcc knows only the two-word form
         return opt, "--param " + opt.removeprefix("--param=")
+    if opt in ("-march=native", "-mtune=native", "-mcpu=native"):  # cross: no "native" CPU
+        return opt, ""
     return None
 
 
@@ -680,8 +772,9 @@ def driver_option_fixes(root: Path, opt: str) -> list[Fix]:
             if old in ln and not ln.lstrip().startswith("#"):
                 out.append(Fix("qcc-driver-option", "source",
                                f"qcc rejects {opt}: " + (f"use '{new}'" if new else "drop it"),
-                               "qcc passes -pipe on to cc1, which rejects it, and knows only "
-                               "'--param NAME=V', not '--param=NAME=V'", path=rel, line=n,
+                               "qcc passes -pipe on to cc1, which rejects it, knows only "
+                               "'--param NAME=V', not '--param=NAME=V', and a cross compiler "
+                               "has no 'native' CPU", path=rel, line=n,
                                old=old, new=new))
     return out
 
@@ -714,6 +807,8 @@ def apply_port(spec: PortSpec, fix: Fix) -> bool:
         return spec.add_cmake_arg(fix.setting)
     if fix.field == "cflags":
         return spec.add_cflag(fix.setting)
+    if fix.field == "toolchain":
+        return spec.add_toolchain(fix.setting)
     return False
 
 

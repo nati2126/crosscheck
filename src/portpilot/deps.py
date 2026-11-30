@@ -297,8 +297,14 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
     # each official port is built once per build-files version and architecture, then
     # copied into every library's stage (boost takes a long time)
     rc_bf, head = _git("rev-parse", "--short", "HEAD", cwd=build_files, timeout=30)
-    cache = work / ".portpilot-deps" / f"{port}-{arch}-{head if rc_bf == 0 else 'nogit'}"
+    extra = port_make_args(port, env)
+    key = f"{port}-{arch}-{head if rc_bf == 0 else 'nogit'}" + ("-" + _short_hash(extra)
+                                                                 if extra else "")
+    cache = work / ".portpilot-deps" / key
     log.parent.mkdir(parents=True, exist_ok=True)
+    if (cache / "failed").is_file():  # boost takes 40 minutes to fail again
+        return port, (cache / "failed").read_text().strip() + " (failed before: delete " \
+            f"{cache} to retry)"
     if (cache / "ok").is_file():
         _copy_tree(cache / "stage", stage)
         log.write_text(f"portpilot: {port} was built before; copied {cache / 'stage'} into the "
@@ -325,9 +331,10 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
             rc = subprocess.run(
                 ["make", "-C", str(pdir / cpu), "install", f"JLEVEL={jobs}",
                  proot, f"INSTALL_ROOT_nto={stage}",
-                 "USE_INSTALL_ROOT=true"],
+                 "USE_INSTALL_ROOT=true", *extra],
                 stdout=fh, stderr=subprocess.STDOUT, env=env, timeout=timeout).returncode
         except subprocess.TimeoutExpired:
+            # not recorded as failed: a longer timeout may finish it
             return port, f"building {port} took over {timeout:.0f}s; see {log}"
         finally:
             touched = _changed_tracked(build_files) - before
@@ -345,7 +352,10 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
                     fh.write(f"\nportpilot: WARNING the {port} build changed {len(over)} "
                              "existing file(s) in $QNX_TARGET: " + ", ".join(over[:20]) + "\n")
     if rc != 0:
-        return port, f"building the official {port} port failed (rc={rc}); see {log}"
+        why = f"building the official {port} port failed (rc={rc}); see {log}"
+        (cache / "failed").write_text(why + "\n")
+        shutil.copy2(log, cache / "build.log")
+        return port, why
     (cache / "ok").write_text(f"{port} {arch}\n")
     _copy_tree(stage, final_stage)
     stage = final_stage
@@ -354,6 +364,25 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
             fh.write(f"\nportpilot: the {port} port installs no <{header}>; copied "
                      f"{len(got)} header(s) from its source and build folders to the stage\n")
     return port, ""
+
+
+def port_make_args(port: str, env: dict[str, str]) -> list[str]:
+    """make settings an official port needs when the SDP lacks something the port assumes.
+
+    boost: the port builds Boost.Python against the QNX Python 3.11 headers if
+    $QNX_TARGET/usr/include/python3.11 exists, else against 3.8. This SDP 8.0 has 3.13 only,
+    so pyconfig.h is not found, that one target fails and with it the whole install (F-022)."""
+    qt = env.get("QNX_TARGET")
+    if port == "boost" and qt and not any(
+            (Path(qt) / "usr" / "include" / f"python{v}" / "pyconfig.h").is_file()
+            for v in ("3.11", "3.8")):
+        return ["B2_EXTRA_OPTS=--without-python"]
+    return []
+
+
+def _short_hash(args: list[str]) -> str:
+    import hashlib
+    return hashlib.sha1(" ".join(args).encode()).hexdigest()[:7]
 
 
 def stage_headers(header: str, stage: Path, roots: list[Path]) -> list[Path]:

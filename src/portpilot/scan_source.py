@@ -18,6 +18,16 @@ from .sdp_index import SdpIndex
 SOURCE_EXTS = {".c", ".cc", ".cpp", ".cxx", ".c++", ".h", ".hh", ".hpp", ".hxx", ".inl", ".ipp"}
 SKIP_DIRS = {".git", ".github", ".svn", "node_modules", "__pycache__", ".cache"}
 _BUILD_DIR = re.compile(r"^(build|_build|cmake-build-.*|out|nto-.*)$")
+_BUILD_OUTPUT = ("CMakeCache.txt", "CMakeFiles", "build.ninja")
+
+
+def is_build_output(parent: str, name: str) -> bool:
+    """A build folder (named like one and holding build files), not a source folder named
+    build: thrift keeps its CMake modules in build/cmake."""
+    if not _BUILD_DIR.match(name):
+        return False
+    d = Path(parent, name)
+    return name.startswith("nto-") or any((d / m).exists() for m in _BUILD_OUTPUT)
 _VENDORED = {"third_party", "thirdparty", "3rdparty", "third-party", "external", "extern",
              "vendor", "vendored", "deps", "googletest", "gtest", "gmock", "catch2", "doctest",
              "subprojects", "contrib"}
@@ -109,7 +119,8 @@ def build_guard_for(rel: str, build_guards: dict[str, str]) -> str | None:
 
 def iter_sources(root: Path) -> Iterator[Path]:
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not _BUILD_DIR.match(d))
+        dirnames[:] = sorted(d for d in dirnames
+                             if d not in SKIP_DIRS and not is_build_output(dirpath, d))
         for fn in sorted(filenames):
             if Path(fn).suffix.lower() in SOURCE_EXTS:
                 yield Path(dirpath, fn)

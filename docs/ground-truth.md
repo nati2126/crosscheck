@@ -240,6 +240,63 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
   the report says why. When every error is in `examples/`, rule `examples-off` sets the
   project's examples option to OFF.
 
+<a id="f-022"></a>
+## F-022: run 2 of the 50-library batch
+
+- **`-dumpversion`.** SPTAG reads the gcc version with
+  `exec_program(${CMAKE_CXX_COMPILER} ARGS -dumpversion ...)`.
+  - qcc prints `cc: no files to process` and exits 1, so the version is empty and configure
+    stops with `GCC version must be at least 5.0!`.
+  - `ntox86_64-gcc -dumpversion` prints `12.2.0`.
+  - Rule `qcc-dumpversion` runs the probe with the gcc driver, like `qcc-dumpmachine`.
+- **OpenMP.** LightGBM stops with `Could NOT find OpenMP_C`, and SPTAG with its own
+  `Could no find openmp!`.
+  - The SDP ships `x86_64/lib/libgomp.so.1` and gcc's `omp.h`.
+  - `qcc -fopenmp` compiles, but its link step does not add libgomp, so FindOpenMP's probe
+    fails with `undefined reference to 'GOMP_parallel'`.
+  - Rule `qcc-openmp` passes `OpenMP_<lang>_FLAGS=-fopenmp` and
+    `OpenMP_gomp_LIBRARY=$(QNX_TARGET)/$(CPUVARDIR)/lib/libgomp.so.1`.
+  - Checked with a CMake project: FindOpenMP reports version 4.5, and the program links
+    `libgomp.so.1`.
+  - On the QNX 8.0 VM it prints `threads=2 max=2` (2 CPUs), and `threads=3` with
+    `OMP_NUM_THREADS=3`.
+- **Boost.** muduo, websocketpp and hyperscan need Boost, and the official boost port builds.
+  - The boost port also builds Boost.Python, against `$QNX_TARGET/usr/include/python3.11`
+    if that exists, else against `python3.8`. This SDP 8.0 has `python3.13` only.
+  - That one target fails (`pyconfig.h: No such file`) out of 2,758, so `make install`
+    fails, and each library rebuilt Boost for about 43 minutes.
+  - PortPilot now passes `B2_EXTRA_OPTS=--without-python` when the SDP has neither of
+    those versions.
+  - It also remembers a dependency port that failed, so the next library does not build it
+    again.
+- **Source folders named `build`.** PortPilot copied the source without any folder named
+  `build` or `out`, to leave out build output.
+  - thrift keeps its CMake modules in `build/cmake`, proxygen keeps them in
+    `build/fbcode_builder`, and SPTAG's bundled zstd keeps them in `build/cmake`, so
+    configure failed with `include could not find requested file`.
+  - It now skips such a folder only if it holds build output (`CMakeCache.txt`,
+    `CMakeFiles`, `build.ninja`).
+- **`-march=native`.** muduo adds it, and qcc's cc1 stops with
+  `bad value 'native' for '-march=' switch`: a cross compiler has no "native" CPU. Rule
+  `qcc-driver-option` now drops `-march=native`, `-mtune=native` and `-mcpu=native`.
+- **The SDP headers as `-isystem`.** thrift and wabt stop in libc++ with
+  `#error <cstddef> tried including <stddef.h> but didn't find libc++'s <stddef.h> header`.
+  - The project adds `$QNX_TARGET/usr/include` as a `SYSTEM` include folder (through a
+    found package).
+  - CMake does not know qcc searches that folder by default, so it passes
+    `-Wp,-isystem,$QNX_TARGET/usr/include`, which comes before libc++'s `c++/v1` folder.
+  - Reproduced with a 4-line project: 18 errors. With
+    `list(APPEND CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES $ENV{QNX_TARGET}/usr/include)` in the
+    toolchain file, CMake leaves the flag out and it builds.
+  - Rule `sdp-include-is-implicit` adds that line, for C and C++, to the port's toolchain
+    file.
+- **Absolute install paths.** LightGBM builds, then `make install` stops with
+  `cannot copy file ... to "/usr/local/bin/lightgbm": Permission denied`.
+  - It installs with `DESTINATION ${CMAKE_INSTALL_PREFIX}/bin`. An absolute destination is
+    not redirected by `CMAKE_STAGING_PREFIX`, so it points at the build host.
+  - Rule `install-absolute-destination` makes it `DESTINATION bin`, which means the same
+    under the prefix.
+
 <a id="sdp-inventory"></a>
 ## SDP inventory (from `portpilot sdp-index`)
 

@@ -48,6 +48,7 @@ class PortSpec:
     muslflt: bool = False
     has_patch: bool = False
     deps: list[str] = field(default_factory=list)  # official QNX ports this one needs
+    toolchain: list[Setting] = field(default_factory=list)  # lines for the toolchain file
 
     def add_cflag(self, s: Setting) -> bool:
         if any(x.value == s.value for x in self.cflags):
@@ -59,6 +60,12 @@ class PortSpec:
         if any(x.value == s.value for x in self.ldflags):
             return False
         self.ldflags.append(s)
+        return True
+
+    def add_toolchain(self, s: Setting) -> bool:
+        if any(x.value == s.value for x in self.toolchain):
+            return False
+        self.toolchain.append(s)
         return True
 
     def add_cmake_arg(self, s: Setting) -> bool:
@@ -390,10 +397,13 @@ def render_readme(spec: PortSpec, results: dict[str, str] | None = None,
               "Each test prints a `PASS`/`FAIL`/`TIMEOUT` line, then a summary line. Logs are "
               f"written to `/data/{spec.name}/logs/`.", ""]
     settings = [*spec.cmake_args, *spec.ldflags, *spec.cflags]
-    if settings or spec.muslflt or changes:
+    if settings or spec.toolchain or spec.muslflt or changes:
         lines += ["## What is QNX-specific", ""]
         for s in settings:
             lines.append(f"- **`{s.value}`** (in `common.mk`): {s.reason}")
+        for s in spec.toolchain:
+            lines.append(f"- **`{s.value.splitlines()[0]}`** (in `qnx.nto.toolchain.cmake`): "
+                         f"{s.reason}")
         if spec.muslflt:
             lines.append("- **muslflt** (in `project_hooks.cmake`): tests expect glibc-style "
                          "float output; QNX libc prints valid but different digits.")
@@ -404,13 +414,20 @@ def render_readme(spec: PortSpec, results: dict[str, str] | None = None,
     return "\n".join(lines)
 
 
+def render_toolchain(spec: PortSpec) -> str:
+    out = [TOOLCHAIN.rstrip("\n")]
+    for s in spec.toolchain:
+        out += ["", *_comment(s), s.value]
+    return "\n".join(out) + "\n"
+
+
 def render(spec: PortSpec, qnxtests: str | None = None, readme: str | None = None,
            patch: str | None = None) -> dict[str, str]:
     """All files of the port folder, as relative path -> text."""
     files = {
         "Makefile": TOP_MAKEFILE,
         "common.mk": render_common_mk(spec),
-        "qnx.nto.toolchain.cmake": TOOLCHAIN,
+        "qnx.nto.toolchain.cmake": render_toolchain(spec),
         "README.md": readme if readme is not None else render_readme(spec),
     }
     for d in ARCH_DIRS.values():

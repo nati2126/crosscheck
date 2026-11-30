@@ -31,7 +31,20 @@ from .scaffold import PortSpec, Setting, initial_spec, render, render_readme, wr
 from .scan import scan_project
 from .sdp_index import SdpIndex
 
-_SKIP = shutil.ignore_patterns(".git", "build", "build-*", "cmake-build-*", "_build", "out")
+_BUILD_NAMES = ("build", "build-*", "cmake-build-*", "_build", "out")
+
+
+def _SKIP(folder: str, names: list[str]) -> set[str]:
+    """What not to copy from the user's tree: .git, and build output. A folder named like a
+    build folder is skipped only if a build left files in it (thrift keeps its CMake
+    modules in build/cmake)."""
+    skip = {".git"} & set(names)
+    for n in shutil.ignore_patterns(*_BUILD_NAMES)(folder, names):
+        d = Path(folder) / n
+        if d.is_dir() and any((d / m).exists() for m in ("CMakeCache.txt", "CMakeFiles",
+                                                           "build.ninja")):
+            skip.add(n)
+    return skip
 
 
 def say_flush(msg: str) -> None:
@@ -160,7 +173,7 @@ def save_spec(spec: PortSpec, path: Path) -> None:
 
 def load_spec(path: Path) -> PortSpec:
     d = json.loads(path.read_text(encoding="utf-8"))
-    for k in ("options", "cmake_args", "ldflags", "cflags"):
+    for k in ("options", "cmake_args", "ldflags", "cflags", "toolchain"):
         d[k] = [Setting(**s) for s in d.get(k, [])]
     return PortSpec(**d)
 
@@ -313,7 +326,7 @@ def run_port(src: str, out: Path, *, name: str | None = None, arch: str = "x86_6
     last: BuildResult | None = None
     need_clean = True
     implicit: dict[str, Any] = {}  # implicit-decl warnings seen in any attempt (by symbol)
-    cmake_state = [s.value for s in spec.cmake_args]
+    cmake_state = [s.value for s in (*spec.cmake_args, *spec.toolchain)]
     tried_deps: set[str] = set()
     force_clean = False
     bf = build_files if build_files is not None else find_build_files()
@@ -418,7 +431,7 @@ def run_port(src: str, out: Path, *, name: str | None = None, arch: str = "x86_6
                     f"  -> {u.hint}")
             break
         write(port_dir, render(spec))
-        state = [s.value for s in spec.cmake_args]
+        state = [s.value for s in (*spec.cmake_args, *spec.toolchain)]
         need_clean = state != cmake_state or force_clean  # CMake caches results: start over
         cmake_state = state
         force_clean = False

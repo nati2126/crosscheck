@@ -94,7 +94,9 @@ _E = "['’]"  # closing quote: ' ’
 _GCC = re.compile(r"^(?P<file>(?:[A-Za-z]:)?[^:\s][^:]*?):(?P<line>\d+):(?:(?P<col>\d+):)? "
                   r"(?P<sev>fatal error|error|warning|note): (?P<msg>.*)$")
 _DRIVER = re.compile(r"^(?:cc1\w*: error: command-line option '(?P<o1>[^']+)' is valid for the "
-                     r"driver but not for|cc: unknown option: '(?P<o2>[^']+)')")
+                     r"driver but not for|cc: unknown option: '(?P<o2>[^']+)'|"
+                     r"cc1\w*: error: bad value 'native' for '(?P<o3>-m(?:arch|tune|cpu)=)' "
+                     r"switch)")
 _INCLUDED = re.compile(r"^(?:In file included|\s+) from (?P<loc>[^:]+:\d+)(?::\d+)?[:,]$")
 _CONTEXT = re.compile(r"^\s*\d+ \| (?P<src>.*)$")
 _LD_PREFIX = re.compile(r"^(?:\S*/)?(?:\S+-)?ld(?:\.\w+)?: (?P<rest>.*)$")
@@ -117,7 +119,9 @@ _NOT_FOUND_PKG = re.compile(r"Could NOT find (?P<pkg>[\w:+.-]+)|"
                             r"(?:library|libraries|package|headers?)\b|"
                             r"^(?P<pkg5>[A-Z][\w+.-]*) could not be found|"
                             r"^(?P<pkg6>[A-Z][\w+-]*) [\d.]+ or (?:later|newer) (?:not found|"
-                            r"is required)")
+                            r"is required)|"
+                            # SPTAG: 'Could not find Boost >= 1.67!'
+                            r"Could not find (?P<pkg7>[A-Z][\w+-]*) >= ?[\d.]+")
 # a build step ran a program the host cannot find: a target program run on the host (Error
 # 127) or a missing host tool (nanopb's generator: FileNotFoundError ... 'protoc')
 _NOT_FOUND_CMD = re.compile(r"^/bin/sh: \d+: (?:/bin/sh: \d+: )?(?P<cmd>[^:]+): not found$|"
@@ -189,7 +193,8 @@ def parse(text: str | Iterable[str]) -> ParsedLog:
             continue
         if m := _DRIVER.match(ln):  # qcc: a gcc driver option it does not pass on (F-017)
             add(Diagnostic(kind="driver-option", severity="error", message=ln, tool="cc",
-                           symbol=m.group("o1") or m.group("o2"), log_line=i))
+                           symbol=m.group("o1") or m.group("o2")
+                           or f'{m.group("o3")}native', log_line=i))
             continue
         if m := _GCC.match(ln):
             sev = m.group("sev")

@@ -28,7 +28,7 @@ from .configure import (
 from .cpp_text import ident_kind, tokens
 from .kb import KnowledgeBase
 from .models import Finding
-from .scan_source import _BUILD_DIR, SKIP_DIRS, area_of
+from .scan_source import SKIP_DIRS, area_of, is_build_output
 from .sdp_index import SdpIndex
 
 # check -> (symbol arg index, header arg index or None, library arg index or None)
@@ -180,7 +180,8 @@ def parse_commands(text: str) -> list[Command]:
 
 def iter_cmake_files(root: Path) -> Iterator[Path]:
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not _BUILD_DIR.match(d))
+        dirnames[:] = sorted(d for d in dirnames
+                             if d not in SKIP_DIRS and not is_build_output(dirpath, d))
         for fn in sorted(filenames):
             if fn == "CMakeLists.txt" or fn.endswith(".cmake"):
                 yield Path(dirpath, fn)
