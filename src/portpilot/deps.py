@@ -85,7 +85,9 @@ def official_port(package: str, build_files: Path | None) -> str | None:
 
 # CMake find_package() names whose official QNX port has another name
 PACKAGE_PORTS = {"jpeg": "libjpeg-turbo", "expat": "libexpat", "gtest": "googletest",
-                 "gmock": "googletest"}
+                 "gmock": "googletest", "tbb": "onetbb", "eigen3": "eigen",
+                 "sqlite3": "sqlite", "zeromq": "libzmq", "absl": "abseil-cpp",
+                 "ceres": "ceres-solver", "fastcdr": "fast-cdr", "fastdds": "fast-dds"}
 
 
 def port_source(port_dir: Path) -> tuple[str, str] | None:

@@ -165,3 +165,12 @@ def test_scanner_reads_cmake_files_in_a_source_folder_named_build(tmp_path: Path
     (tmp_path / "out" / "CMakeFiles").mkdir(parents=True)
     (tmp_path / "out" / "x.cmake").write_text("")
     assert [p.name for p in iter_cmake_files(tmp_path)] == ["Defaults.cmake"]
+
+
+def test_cmake_package_names_map_to_their_ports(tmp_path: Path) -> None:
+    for d in ("oneTBB", "eigen", "sqlite", "libzmq", "abseil-cpp", "libpng"):
+        (tmp_path / "ports" / d).mkdir(parents=True)
+    got = {p: deps.official_port(p, tmp_path)
+           for p in ("TBB", "Eigen3", "SQLite3", "ZeroMQ", "absl", "PNG", "nothing")}
+    assert got == {"TBB": "oneTBB", "Eigen3": "eigen", "SQLite3": "sqlite", "ZeroMQ": "libzmq",
+                   "absl": "abseil-cpp", "PNG": "libpng", "nothing": None}
