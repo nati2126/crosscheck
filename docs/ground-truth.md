@@ -296,6 +296,19 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
     not redirected by `CMAKE_STAGING_PREFIX`, so it points at the build host.
   - Rule `install-absolute-destination` makes it `DESTINATION bin`, which means the same
     under the prefix.
+- **A quoted component list.** websocketpp calls
+  `find_package(Boost 1.39.0 COMPONENTS "${WEBSOCKETPP_BOOST_LIBS}")`. The quotes make the
+  list one component, `system;thread`.
+  - CMake's old FindBoost module split it. `BoostConfig.cmake` from the boost port (1.82)
+    looks up `Boost_FIND_REQUIRED_system`, finds nothing, and stops with
+    `boost_find_component Macro invoked with incorrect arguments`. This is not QNX-specific:
+    any Boost >= 1.70 does the same.
+  - Rule `find-package-quoted-components` removes the quotes.
+- **The first run's toolchain file was broken.** The comment for the multi-line
+  `sdp-include-is-implicit` setting was written with the setting inside it, so its second
+  line ended in `: CMake does not know ...`. CMake then could not even find `make`
+  (`CMAKE_MAKE_PROGRAM is not set`) for thrift and wabt. The comment is now the reason
+  only, and a test checks every toolchain line is a comment or a whole command.
 
 <a id="sdp-inventory"></a>
 ## SDP inventory (from `portpilot sdp-index`)

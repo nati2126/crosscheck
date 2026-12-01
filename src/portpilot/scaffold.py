@@ -417,7 +417,7 @@ def render_readme(spec: PortSpec, results: dict[str, str] | None = None,
 def render_toolchain(spec: PortSpec) -> str:
     out = [TOOLCHAIN.rstrip("\n")]
     for s in spec.toolchain:
-        out += ["", *_comment(s), s.value]
+        out += ["", f"# {s.reason}", s.value]  # the value can be several lines
     return "\n".join(out) + "\n"
 
 

@@ -455,6 +455,30 @@ def install_prefix_fixes(root: Path) -> list[Fix]:
     return out
 
 
+_QUOTED_COMPONENTS = re.compile(r"(?P<k>\bCOMPONENTS\s+)\"(?P<v>\$\{\w+\})\"")
+_MACRO_ARGS = re.compile(r"Macro invoked with incorrect arguments")
+
+
+def quoted_components_fixes(root: Path) -> list[Fix]:
+    """`find_package(Boost COMPONENTS "${LIBS}")` passes the whole list as one component.
+    CMake's old FindBoost module split it, but BoostConfig.cmake (Boost >= 1.70) reads
+    Boost_FIND_REQUIRED_<component> for each item and finds nothing (websocketpp)."""
+    out = []
+    for f in iter_cmake_files(root):
+        rel = f.relative_to(root).as_posix()
+        for i, ln in enumerate(_read_lines(f), 1):
+            if "find_package" not in ln.lower():
+                continue
+            for m in _QUOTED_COMPONENTS.finditer(ln):
+                out.append(Fix("find-package-quoted-components", "source",
+                               "pass the components as a list, not one quoted string",
+                               "a package config file sees one component named 'a;b' and "
+                               "stops with 'Macro invoked with incorrect arguments'",
+                               path=rel, line=i, old=m.group(0),
+                               new=m.group("k") + m.group("v")))
+    return out
+
+
 _LIBCXX_ORDER = re.compile(r"tried including <[\w.]+> but didn't find libc\+\+'s")
 SDP_INCLUDE_IMPLICIT = "\n".join(
     f"list(APPEND CMAKE_{lang}_IMPLICIT_INCLUDE_DIRECTORIES $ENV{{QNX_TARGET}}/usr/include)"
@@ -710,6 +734,11 @@ def from_diagnostics(diags: Iterable[Diagnostic], kb: KnowledgeBase, sdp: SdpInd
               and _INSTALL_TO_HOST.search(d.message)
               and (ifx := install_prefix_fixes(root))):
             for f in ifx:
+                add(f)
+        elif (d.kind == "cmake-error" and d.file.endswith("Config.cmake")
+              and _MACRO_ARGS.search(d.message)
+              and (cfx := quoted_components_fixes(root))):
+            for f in cfx:
                 add(f)
         elif d.kind == "compile-error" and _LIBCXX_ORDER.search(d.message):
             rid = "sdp-include-is-implicit"

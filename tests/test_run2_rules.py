@@ -130,6 +130,8 @@ def test_libcxx_include_order_goes_in_the_toolchain(kb: KnowledgeBase, tmp_path:
     assert tc.startswith("set(QNX TRUE)")
     assert "list(APPEND CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES $ENV{QNX_TARGET}/usr/include)" \
         in tc
+    for line in tc.splitlines():  # every line is a comment or a whole CMake command
+        assert not line or line.startswith("#") or line.rstrip().endswith(")"), line
     assert render(PortSpec("y"))["qnx.nto.toolchain.cmake"].count("IMPLICIT") == 0
 
 
@@ -156,6 +158,22 @@ def test_absolute_install_destination_becomes_relative(kb: KnowledgeBase,
                              '  LIBRARY DESTINATION "lib")\n'
                              "install(FILES x DESTINATION .)\n"
                              "install(FILES y DESTINATION ${CMAKE_INSTALL_PREFIX}_extra)\n")
+
+
+def test_quoted_find_package_components_are_unquoted(kb: KnowledgeBase,
+                                                     tmp_path: Path) -> None:
+    f = tmp_path / "CMakeLists.txt"
+    f.write_text('set(L "system;thread")\n'
+                 'find_package (Boost 1.39.0 COMPONENTS "${L}")\n'
+                 'message("COMPONENTS \\"${L}\\"")\n')
+    log = ("CMake Error at /w/stage/x86_64/usr/local/lib/cmake/Boost-1.82.0/BoostConfig.cmake:"
+           "262 (boost_find_component):\n  boost_find_component Macro invoked with incorrect "
+           "arguments for macro named: boost_find_component\n\n\n")
+    fixes, unfixed = fx.from_diagnostics(parse(log).errors, kb, None, tmp_path)
+    assert unfixed == [] and [(x.rule_id, x.line) for x in fixes] == [
+        ("find-package-quoted-components", 2)]
+    assert fx.apply(fixes[0], PortSpec("x"), tmp_path)
+    assert "find_package (Boost 1.39.0 COMPONENTS ${L})\n" in f.read_text()
 
 
 def test_scanner_reads_cmake_files_in_a_source_folder_named_build(tmp_path: Path) -> None:

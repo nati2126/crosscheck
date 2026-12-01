@@ -664,6 +664,18 @@ trigger = "build"   # cmake_install.cmake: cannot copy file ... to "/usr/local/.
 sources = ["gt-F022"]
 
 [[rule]]
+id = "find-package-quoted-components"
+title = "find_package() with a quoted component list"
+category = "Build configuration"
+linux = "find_package(Boost COMPONENTS \"${LIBS}\") worked with CMake's old FindBoost module"
+qnx = "the boost port installs BoostConfig.cmake, which treats the quoted list as one component and stops"
+strategy = "Remove the quotes so each component is passed on its own."
+fix = "rule"
+severity = "fix"
+trigger = "build"   # BoostConfig.cmake: boost_find_component Macro invoked with incorrect arguments
+sources = ["gt-F022"]
+
+[[rule]]
 id = "link-optional-absent"
 title = "an optional library the QNX ports do not provide"
 category = "Linking"
