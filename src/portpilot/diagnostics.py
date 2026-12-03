@@ -96,7 +96,9 @@ _GCC = re.compile(r"^(?P<file>(?:[A-Za-z]:)?[^:\s][^:]*?):(?P<line>\d+):(?:(?P<c
 _DRIVER = re.compile(r"^(?:cc1\w*: error: command-line option '(?P<o1>[^']+)' is valid for the "
                      r"driver but not for|cc: unknown option: '(?P<o2>[^']+)'|"
                      r"cc1\w*: error: bad value 'native' for '(?P<o3>-m(?:arch|tune|cpu)=)' "
-                     r"switch)")
+                     r"switch|"
+                     r"cc: (?P<o4>Can't specify -P, -C, -E, -c or -S with -o and have multiple "
+                     r"files))")
 _INCLUDED = re.compile(r"^(?:In file included|\s+) from (?P<loc>[^:]+:\d+)(?::\d+)?[:,]$")
 _CONTEXT = re.compile(r"^\s*\d+ \| (?P<src>.*)$")
 _LD_PREFIX = re.compile(r"^(?:\S*/)?(?:\S+-)?ld(?:\.\w+)?: (?P<rest>.*)$")
@@ -194,7 +196,8 @@ def parse(text: str | Iterable[str]) -> ParsedLog:
         if m := _DRIVER.match(ln):  # qcc: a gcc driver option it does not pass on (F-017)
             add(Diagnostic(kind="driver-option", severity="error", message=ln, tool="cc",
                            symbol=m.group("o1") or m.group("o2")
-                           or f'{m.group("o3")}native', log_line=i))
+                           or ("-l" if m.group("o4") else f'{m.group("o3")}native'),
+                           log_line=i))
             continue
         if m := _GCC.match(ln):
             sev = m.group("sev")
@@ -240,7 +243,7 @@ def parse(text: str | Iterable[str]) -> ParsedLog:
                 add(Diagnostic(kind="missing-library", severity="error",
                                message=f"cannot find -l{m.group('lib')}", tool="ld",
                                symbol=m.group("lib"), log_line=i))
-            elif "warning:" in rest:
+            elif "warning:" in rest or rest.startswith("NOTE:"):
                 add(Diagnostic(kind="link-error", severity="warning", message=rest, tool="ld",
                                log_line=i))
             else:

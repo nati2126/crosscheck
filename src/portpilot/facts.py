@@ -103,7 +103,8 @@ def _public(rel: str, text: str, include_dir: str) -> tuple[str, list[str]]:
 
 
 def declaring_headers(sym: str, include_dir: Path,
-                      limit: int = MAX_HITS) -> list[tuple[str, list[str], str]]:
+                      limit: int = MAX_HITS, function: bool = False,
+                      ) -> list[tuple[str, list[str], str]]:
     """(header, gating #if conditions, declaration line) for each SDP header declaring sym.
 
     An internal header is reported as the public one that includes it, with that include's
@@ -111,10 +112,13 @@ def declaring_headers(sym: str, include_dir: Path,
     also found (sys/queue.h) is dropped."""
     hits: list[tuple[str, list[str], str]] = []
     pat = _decl_patterns(sym)
+    is_call = re.compile(rf"\b{re.escape(sym)}\s*\(")  # function: not `struct stat {`
     for rel, text in _headers(str(include_dir)):
         if sym not in text or rel.startswith(DRIVER_KIT):  # never for applications (F-018)
             continue
-        m = next((m for m in pat.finditer(text) if not _in_comment(text, m.start())), None)
+        m = next((m for m in pat.finditer(text) if not _in_comment(text, m.start())
+                  and (not function or is_call.search(
+                      text, m.start(), text.find("\n", m.end()) % (len(text) + 1)))), None)
         if not m:
             continue
         ln = text.count("\n", 0, m.start())

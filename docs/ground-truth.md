@@ -304,11 +304,40 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
     `boost_find_component Macro invoked with incorrect arguments`. This is not QNX-specific:
     any Boost >= 1.70 does the same.
   - Rule `find-package-quoted-components` removes the quotes.
-- **The first run's toolchain file was broken.** The comment for the multi-line
-  `sdp-include-is-implicit` setting was written with the setting inside it, so its second
-  line ended in `: CMake does not know ...`. CMake then could not even find `make`
-  (`CMAKE_MAKE_PROGRAM is not set`) for thrift and wabt. The comment is now the reason
+- **PortPilot's own bug: a broken toolchain file.** In the trial after run 2, thrift and
+  wabt stopped with `CMAKE_MAKE_PROGRAM is not set`. The comment for the two-line
+  `sdp-include-is-implicit` setting contained the setting, so its second line ended in
+  `: CMake does not know ...`, which is not valid CMake. The comment is now the reason
   only, and a test checks every toolchain line is a comment or a whole command.
+
+<a id="f-023"></a>
+## F-023: run 3 of the 50-library batch
+
+- **`-l` in compile flags.** SPTAG has `-lm -lrt` in `CMAKE_CXX_FLAGS`. gcc ignores them
+  with `-c`; qcc stops with
+  `cc: Can't specify -P, -C, -E, -c or -S with -o and have multiple files`.
+  - Reproduced: `qcc -Vgcc_ntox86_64 -lm -o a.o -c a.c` fails, and works without `-lm`.
+  - Rule `qcc-driver-option` drops `-l...` from the compile flags.
+- **A linker note is not an error.** PortPilot reported SPTAG's failure as
+  `ld: NOTE: This behaviour is deprecated`, which comes with an ordinary warning. `NOTE:`
+  lines are now warnings.
+- **`#error unknown compiler`.** wabt's CMake file sets `COMPILER_IS_GNU` from
+  `CMAKE_C_COMPILER_ID STREQUAL "GNU"`. Nothing fails at configure, but its `config.h` then
+  stops the compile. Rule `qcc-compiler-id` now also runs on this error.
+- **Install paths made absolute.** websocketpp uses the CMake wiki's
+  `set(${var} "${CMAKE_INSTALL_PREFIX}/${${var}}")`, and stops at install with
+  `cannot create directory: /usr/local/lib/cmake/websocketpp`. Rule
+  `install-absolute-destination` keeps the path relative, unless the project calls
+  `file(RELATIVE_PATH)`, which needs absolute paths. (A first version used
+  `CMAKE_STAGING_PREFIX`. It built, but put this machine's stage path in the installed
+  `websocketpp-config.cmake`.)
+- **`stat` hidden by `-std=c++17`.** SPTAG stops with
+  `no matching function for call to 'stat::stat(const char*&, stat*)'`: the struct is
+  declared and the function is not. Reproduced in 3 lines: fails with `-std=c++17`, builds
+  with `-std=gnu++17` or `-D_QNX_SOURCE`. Rule `strict-mode-hides-posix` now covers it,
+  but SPTAG overwrites `CMAKE_CXX_FLAGS`, so the define is lost and it still fails.
+- **Not PortPilot:** `ports/libzmq` in build-files has a README and no build folder
+  (BehaviorTree.CPP), and libigl's compiler check is in embree, which configure downloads.
 
 <a id="sdp-inventory"></a>
 ## SDP inventory (from `portpilot sdp-index`)

@@ -318,13 +318,14 @@ def _callers(root: Path, sym: str, limit: int = 20) -> list[str]:
     return out
 
 
-def _qnx_source_fix(sym: str, include_dir: Path | None, kb: KnowledgeBase) -> Fix | None:
+def _qnx_source_fix(sym: str, include_dir: Path | None, kb: KnowledgeBase,
+                    function: bool = False) -> Fix | None:
     """`sym` is undeclared, but QNX declares it behind an __EXT_* gate: the build uses a
     strict mode (-std=c++17, -std=c99, ...) in which QNX headers hide POSIX. Define
     _QNX_SOURCE, as most official QNX ports do (F-013)."""
     if include_dir is None or not re.fullmatch(r"\w+", sym):
         return None
-    for hdr, conds, _ in declaring_headers(sym, include_dir, limit=3):
+    for hdr, conds, _ in declaring_headers(sym, include_dir, limit=3, function=function):
         if any("__EXT_" in c for c in conds):
             rid = "strict-mode-hides-posix"
             return Fix(rid, "port", "define _QNX_SOURCE",
@@ -432,7 +433,13 @@ OPENMP_ARGS = " ".join(f"-D{k}={v}" for k, v in (
     ("OpenMP_C_FLAGS", "-fopenmp"), ("OpenMP_CXX_FLAGS", "-fopenmp"),
     ("OpenMP_C_LIB_NAMES", "gomp"), ("OpenMP_CXX_LIB_NAMES", "gomp"),
     ("OpenMP_gomp_LIBRARY", "$(QNX_TARGET)/$(CPUVARDIR)/lib/libgomp.so.1")))
-_INSTALL_TO_HOST = re.compile(r"cannot (?:copy file|make directory) .* \"/usr/local[/\"]")
+_INSTALL_TO_HOST = re.compile(r"cannot (?:(?:copy file|make directory) .* \"|create directory: )"
+                              r"/usr/local[/\"]")
+# the CMake wiki's idiom for config packages: set(${var} "${CMAKE_INSTALL_PREFIX}/${${var}}")
+_ABS_VAR = re.compile(r"(?P<s>\bset\s*\(\s*\$\{\w+\}\s+\"?)\$\{CMAKE_INSTALL_PREFIX\}"
+                      r"/(?P<v>\$\{\$\{\w+\}\})", re.I)
+# C++: struct stat is declared but the function is hidden, so the call names the constructor
+_HIDDEN_FUNCTION = re.compile(r"no matching function for call to .(?P<s>\w+)::(?P=s)\(")
 _ABS_DESTINATION = re.compile(r"(?P<d>DESTINATION\s+\"?)\$\{CMAKE_INSTALL_PREFIX\}"
                               r"(?P<s>/|(?=[\s\")]|$))")
 
@@ -442,9 +449,11 @@ def install_prefix_fixes(root: Path) -> list[Fix]:
     CMAKE_STAGING_PREFIX does not redirect: the install writes to the build host's
     /usr/local (LightGBM). A relative DESTINATION means the same under the prefix."""
     out = []
-    for f in iter_cmake_files(root):
+    files = [(f, _read_lines(f)) for f in iter_cmake_files(root)]
+    needs_absolute = any("RELATIVE_PATH" in ln for _, lines in files for ln in lines)
+    for f, lines in files:
         rel = f.relative_to(root).as_posix()
-        for i, ln in enumerate(_read_lines(f), 1):
+        for i, ln in enumerate(lines, 1):
             for m in _ABS_DESTINATION.finditer(ln):  # ${CMAKE_INSTALL_PREFIX}/bin -> bin
                 new = m.group("d") + ("" if m.group("s") else ".")  # the prefix itself -> .
                 out.append(Fix("install-absolute-destination", "source",
@@ -452,6 +461,15 @@ def install_prefix_fixes(root: Path) -> list[Fix]:
                                "an absolute DESTINATION ignores CMAKE_STAGING_PREFIX and "
                                "writes to the build host's /usr/local",
                                path=rel, line=i, old=m.group(0), new=new))
+            if needs_absolute:  # file(RELATIVE_PATH) takes absolute paths only
+                continue
+            for m in _ABS_VAR.finditer(ln):
+                out.append(Fix("install-absolute-destination", "source",
+                               "install relative to the prefix",
+                               "an absolute install path ignores CMAKE_STAGING_PREFIX and "
+                               "writes to the build host's /usr/local",
+                               path=rel, line=i, old=m.group(0),
+                               new=m.group("s") + m.group("v")))
     return out
 
 
@@ -522,6 +540,7 @@ _IF_LINE = re.compile(r"^\s*(?:else)?if\s*\(", re.I)
 _ID_IS_GNU = re.compile(r'(?P<var>"?\$\{CMAKE_(?:C|CXX)_COMPILER_ID\}"?|'
                         r'\bCMAKE_(?:C|CXX)_COMPILER_ID)\s+STREQUAL\s+"?GNU"?(?![\w|])')
 _IS_GNU = re.compile(r"\bCMAKE_COMPILER_IS_GNU(?P<lang>CC|CXX)\b")
+_UNKNOWN_COMPILER = re.compile(r"#error .*(?:unknown|unsupported|unrecognized) compiler", re.I)
 _REJECTS_COMPILER = re.compile(r"\bQCC\b|compiler", re.I)
 
 
@@ -740,6 +759,14 @@ def from_diagnostics(diags: Iterable[Diagnostic], kb: KnowledgeBase, sdp: SdpInd
               and (cfx := quoted_components_fixes(root))):
             for f in cfx:
                 add(f)
+        elif (d.kind == "compile-error" and (hm := _HIDDEN_FUNCTION.search(d.message))
+              and (sfx := _qnx_source_fix(hm.group("s"), include_dir, kb, function=True))):
+            add(sfx)
+        elif (d.kind == "compile-error" and _UNKNOWN_COMPILER.search(d.message)
+              and (cid := [x for c in iter_cmake_files(root)
+                           for x in compiler_id_fixes(root, str(c))])):
+            for f in cid:  # the project's CMake files set a "GNU" macro that stayed off (wabt)
+                add(f)
         elif d.kind == "compile-error" and _LIBCXX_ORDER.search(d.message):
             rid = "sdp-include-is-implicit"
             add(Fix(rid, "port", "tell CMake the SDP headers are a default include folder",
@@ -785,8 +812,32 @@ def _driver_option_edit(opt: str) -> tuple[str, str] | None:
     return None
 
 
+_COMPILE_FLAGS = re.compile(r"\bset\s*\(\s*CMAKE_(?:C|CXX)_FLAGS|\badd_compile_options\s*\(", re.I)
+_LIB_OPTION = r"-l(?!ang-)[A-Za-z_][\w.+-]*"
+_LIB_OPTIONS = re.compile(rf"(?<![^\s\"]){_LIB_OPTION}(?: +{_LIB_OPTION})* ?")
+
+
+def lib_in_compile_flags_fixes(root: Path) -> list[Fix]:
+    """`-lm` in the compile flags: gcc ignores it with -c, but qcc counts it as a second
+    input file and stops (SPTAG). Drop it there; the link rules add what the link needs."""
+    out = []
+    for f in iter_cmake_files(root):
+        rel = f.relative_to(root).as_posix()
+        for i, ln in enumerate(_read_lines(f), 1):
+            if not _COMPILE_FLAGS.search(ln):
+                continue
+            for m in _LIB_OPTIONS.finditer(ln):
+                out.append(Fix("qcc-driver-option", "source",
+                               f"drop {m.group(0).strip()} from the compile flags",
+                               "qcc counts -l as an input file, and rejects -c with -o and "
+                               "several files", path=rel, line=i, old=m.group(0), new=""))
+    return out
+
+
 def driver_option_fixes(root: Path, opt: str) -> list[Fix]:
     """Rewrite a gcc driver option qcc rejects where the project's CMake files add it."""
+    if opt == "-l":
+        return lib_in_compile_flags_fixes(root)
     edit = _driver_option_edit(opt)
     if edit is None:
         return []
