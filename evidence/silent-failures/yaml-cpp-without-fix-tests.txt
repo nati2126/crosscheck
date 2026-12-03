@@ -1,0 +1,24 @@
+[ RUN      ] NodeTest.FloatingPrecisionDouble
+~/qnx-work/pp-batch-url/yaml-cpp/work/src/test/node/node_test.cpp:672: Failure
+Expected equality of these values:
+  x
+    Which is: 0.123456789
+  node.as<double>()
+    Which is: 0.12345678900000001
+[  FAILED  ] NodeTest.FloatingPrecisionDouble (0 ms)
+[ RUN      ] NodeTest.FloatingPrecisionPositiveInfinityDouble
+[       OK ] NodeTest.FloatingPrecisionPositiveInfinityDouble (0 ms)
+[ RUN      ] NodeTest.FloatingPrecisionNegativeInfinityDouble
+[       OK ] NodeTest.FloatingPrecisionNegativeInfinityDouble (0 ms)
+[ RUN      ] NodeTest.FloatingPrecisionNanDouble
+[       OK ] NodeTest.FloatingPrecisionNanDouble (0 ms)
+[ RUN      ] NodeTest.SpaceChar
+...
+[==========] 1008 tests from 16 test suites ran. (389 ms total)
+[  PASSED  ] 1007 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] NodeTest.FloatingPrecisionDouble
+
+ 1 FAILED TEST
+  YOU HAVE 8 DISABLED TESTS
+

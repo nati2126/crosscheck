@@ -1,0 +1,46 @@
+Randomness seeded to: 2359779935
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+unit_tests is a Catch2 v3.6.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+socket address
+  bound socket
+-------------------------------------------------------------------------------
+~/demo/sockpp/work/src/tests/unit/test_socket.cpp:250
+...............................................................................
+
+~/demo/sockpp/work/src/tests/unit/test_socket.cpp:260: FAILED:
+  REQUIRE( sock.address() == ADDR )
+with expansion:
+  0.0.0.0:12346 == 0.0.0.0:12346
+
+-------------------------------------------------------------------------------
+datagram_socket address constructor
+  valid address
+-------------------------------------------------------------------------------
+~/demo/sockpp/work/src/tests/unit/test_datagram_socket.cpp:73
+...............................................................................
+
+~/demo/sockpp/work/src/tests/unit/test_datagram_socket.cpp:80: FAILED:
+  REQUIRE( sock.address() == ADDR )
+with expansion:
+  127.0.0.1:12345 == 127.0.0.1:12345
+
+-------------------------------------------------------------------------------
+acceptor address constructor
+  valid address
+-------------------------------------------------------------------------------
+~/demo/sockpp/work/src/tests/unit/test_acceptor.cpp:73
+...............................................................................
+
+~/demo/sockpp/work/src/tests/unit/test_acceptor.cpp:80: FAILED:
+  REQUIRE( sock.address() == ADDR )
+with expansion:
+  127.0.0.1:12345 == 127.0.0.1:12345
+
+===============================================================================
+test cases:  33 |  30 passed | 3 failed
+assertions: 235 | 232 passed | 3 failed
+

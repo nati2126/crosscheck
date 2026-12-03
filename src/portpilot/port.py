@@ -495,7 +495,7 @@ def verify_archs(out: Path, *, tested: str = "x86_64", jobs: int = 8, max_attemp
             res["attempts"] = n
             clean(port_dir, arch)
             b = run_make(port_dir, srcw, stage, out / "logs" / f"build-{arch}-{n}.log",
-                         arch=arch, jobs=jobs, testing=True, env=env)
+                         arch=arch, jobs=jobs, testing=spec.testing, env=env)
             if b.ok:
                 res["ok"] = True
                 say(f"      {arch}: built in {b.seconds:.0f}s")
@@ -531,7 +531,7 @@ def verify_archs(out: Path, *, tested: str = "x86_64", jobs: int = 8, max_attemp
     if changed:  # the tested arch must still build with the new settings
         clean(port_dir, tested)
         b = run_make(port_dir, srcw, stage, out / "logs" / f"build-{tested}-recheck.log",
-                     arch=tested, jobs=jobs, testing=True, env=env)
+                     arch=tested, jobs=jobs, testing=spec.testing, env=env)
         results.append({"arch": tested, "ok": b.ok, "recheck": True})
         say(f"      {tested}: rebuilt with the new settings: {'ok' if b.ok else 'FAILED'}")
     run["arch_builds"] = results
@@ -756,6 +756,7 @@ def _finish(run: PortRun, spec: PortSpec, srcw: Path, port_dir: Path, applied: l
     run.ok = bool(last and last.ok)
     patch = diff(srcw)
     spec.has_patch = bool(patch)
+    spec.testing = testing
     if patch:
         run.patch_stat = subprocess.run(["git", "diff", "--shortstat"], cwd=srcw,
                                         capture_output=True, text=True).stdout.strip()

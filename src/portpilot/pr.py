@@ -74,7 +74,8 @@ def _build_step(name: str, testing: bool) -> list[str]:
             ""]
 
 
-def workflow(name: str, source: Checkout, deps: list[Checkout], patch: bool) -> str:
+def workflow(name: str, source: Checkout, deps: list[Checkout], patch: bool,
+             testing: bool = True) -> str:
     """The CI workflow, in the shape of the repo's own port workflows (libwebsockets.yml):
     it runs for pushes to main, manual runs, and PRs whose title names the port."""
     paths = [f'      - ".github/workflows/{name}.yml"', f'      - "ports/{name}/**"']
@@ -99,7 +100,7 @@ def workflow(name: str, source: Checkout, deps: list[Checkout], patch: bool) -> 
                   f"$GITHUB_WORKSPACE/build-files/ports/{name}/patches/qnx.patch", ""]
     for c in deps:
         lines += _build_step(c.name, testing=False)
-    lines += _build_step(name, testing=True)
+    lines += _build_step(name, testing=testing)
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -263,7 +264,8 @@ def contribute(out: Path, build_files: Path, dest: Path | None = None,
     source = Checkout(name, gh_repo(spec["upstream"]), spec.get("commit", ""))
     wf = dest / ".github" / "workflows" / f"{name}.yml"
     wf.parent.mkdir(parents=True, exist_ok=True)
-    wf.write_text(workflow(name, source, deps, bool(spec.get("has_patch"))),
+    wf.write_text(workflow(name, source, deps, bool(spec.get("has_patch")),
+                           testing=bool(spec.get("testing", True))),
                   encoding="utf-8", newline="\n")
     readme = dest / "README.md"
     readme.write_text(add_readme_row(readme.read_text(encoding="utf-8"), name),

@@ -17,13 +17,12 @@ No QNX SDP files and no binaries: `collect.sh` refuses to copy a binary file.
 
 Known failures, and why:
 
-- open62541 (19 of 146 programs, all logs in `open62541/qnx/logs/`), not yet fixed:
-  - PubSub over UDP multicast (most of the 19): `Invalid connection parameters to
+- open62541 (18 of 146 programs, all logs in `open62541/qnx/logs/`; 2 more tests are
+  skipped), not yet fixed:
+  - PubSub over UDP multicast (most of the 18): `Invalid connection parameters to
     "224.0.0.22"`. open62541 chooses the multicast interface only in `__linux__` and
     `__APPLE__` branches. `check_pubsub_udp_unicast`: the received value differs from the
     published one.
-  - `check_types_builtin_json`: a double is not bit-identical after a JSON round trip (QNX
-    float formatting, as in yaml-cpp before the `float-format` fix).
   - `check_musl_inet_pton`: errno is 3 (`ESRCH`), not `EAFNOSUPPORT`. The function sets
     `EAFNOSUPPORT`, but the test reads errno after another passing `ck_assert`, which calls
     into libcheck; probably that call changes errno on QNX (not verified).
@@ -38,3 +37,16 @@ Known failures, and why:
     `<dns forwardPlainNames='no'/>`), not in paho.
   - 51/103 against mosquitto on the QNX target: no WebSocket listener, no proxy, and no
     MQTT 5 behaviour of paho's broker (server topic aliases, UNSUBACK properties).
+- zlib-ng (2 programs pass, 67 skipped): its other tests are CMake scripts run by `cmake`,
+  which the target does not have. `zlib-ng/port/qnxtests.sh` lists each one. So 2/2 is not a
+  result for zlib-ng's whole suite.
+
+Limits of the target test runner (`qnxtests.py`):
+
+- It judges a test by its exit code. CTest's `PASS_REGULAR_EXPRESSION` and
+  `FAIL_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`, `ENVIRONMENT` and `WORKING_DIRECTORY` are
+  not used.
+- Tests run by a program outside the build (cmake, python) or named by a relative path are
+  skipped, and counted as skipped.
+
+`silent-failures/`: builds that succeed and are wrong on QNX. `scale/`: the 50-library runs.
