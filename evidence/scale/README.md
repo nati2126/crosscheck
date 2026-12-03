@@ -31,8 +31,9 @@ Run 3's 36 failures, by first error:
 | Linux-only headers (epoll, execinfo, syscall) | 3 |
 | Other (one timeout, CMake too old, compile errors, project scripts) | 13 |
 
-Two of the 36 were retried after rules were added: wabt builds, SPTAG does not (it overwrites
-`CMAKE_CXX_FLAGS`, so the port's define is lost).
+Three of the 36 were retried after rules were added: wabt and websocketpp (header-only, without
+its tests, which do not build) now build; SPTAG does not (it overwrites `CMAKE_CXX_FLAGS`, so
+the port's define is lost). They are not in the table.
 
 Per library: `run1-rules-only.json`, `run2-rules.json`, `run3-rules.json`. Two recorded
 first errors are misleading: SPTAG's is a harmless linker note, and thrift's is empty because
