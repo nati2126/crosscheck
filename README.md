@@ -29,17 +29,18 @@ That one command:
 
 ## It compiled. It was still wrong.
 
-A clean build does not mean a library works on QNX. These four build for QNX 8.0 without an
-error. Without PortPilot's rule, they are wrong:
+A finished build does not mean a library works on QNX. With PortPilot's other fixes (nng: by
+hand), these four build for QNX 8.0. Without one more rule, they are wrong:
 
 | Library | Without the rule | With it | The QNX fact |
 |---|---|---|---|
 | sockpp | 30/33 test cases | 33/33 | addresses carry a `sin_len` byte that the code sets only on Apple and BSD |
-| yaml-cpp | 1007/1008 test cases | 1008/1008 | QNX libc's text-to-double conversion differs from what the test expects |
+| yaml-cpp | 1007/1008 test cases | 1008/1008 | a double changes in a text round trip; the official muslflt port fixes it |
 | open62541 | 127/146 test programs | 128/146 | QNX `strtod` is one bit off at the edge of the double range (18 others still fail) |
-| nng | 5 features silently off | all 5 on | the functions are in `libsocket`, so CMake's checks fail |
+| nng | 5 features silently off | all 5 on | four CMake checks need `libsocket`; `AF_INET6` is in another header |
 
-Build logs and test output for both sides: [`evidence/silent-failures/`](evidence/silent-failures/).
+Test output or CMake results for both sides, and sockpp's build log:
+[`evidence/silent-failures/`](evidence/silent-failures/).
 
 ## What `portpilot scan` tells you
 
@@ -125,8 +126,8 @@ The outputs behind these numbers, including the QNX test logs and known failures
 
 ### 50 libraries with no human help
 
-The same rules-only command on the 50 most-starred unported CMake libraries of a fixed
-list: 8 built before any rule came from that list (7 of 49 without `fmt`, ported by hand
+The same rules-only command on the 50 most-starred CMake libraries of a fixed list that are
+not in qnx-ports/build-files (QNX packages at least 5 of them elsewhere): 8 built before any rule came from that list (7 of 49 without `fmt`, ported by hand
 earlier), and 14 after two rounds of rules written from its failures. "Built" here means
 `make install` finished; no tests ran on QNX in these runs. Failure causes and per-library
 results: [`evidence/scale/`](evidence/scale/).

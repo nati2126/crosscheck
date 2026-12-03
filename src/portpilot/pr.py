@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from .deps import MUSLFLT_URL, port_source
+from .results import skipped as skipped_by_runner
 
 
 class PrError(Exception):
@@ -150,7 +151,7 @@ def _fixes(run: dict[str, Any]) -> list[dict[str, Any]]:
     return list(seen.values())
 
 
-def pr_body(name: str, spec: dict[str, Any], run: dict[str, Any]) -> str:
+def pr_body(name: str, spec: dict[str, Any], run: dict[str, Any], skipped: int = 0) -> str:
     """PR title line and description, built only from what the run recorded."""
     tt = run.get("target_tests") or {}
     lines = [f"# Adding {name} build-files", "",
@@ -160,6 +161,8 @@ def pr_body(name: str, spec: dict[str, Any], run: dict[str, Any]) -> str:
         res = f"{tt['passed']}/{tt['total']} test programs pass"
         if tt.get("cases"):
             res = f"{tt['cases'][0]}/{tt['cases'][1]} test cases ({res})"
+        if skipped:
+            res += f", {skipped} skipped (listed in `qnxtests.sh`)"
         lines += ["## Tested", "",
                   f"- QNX SDP 8.0, x86_64, QEMU target (mkqnximage): **{res}**."]
         bad = [r["name"] for r in tt.get("results", []) if r.get("status") != "PASS"]
@@ -280,6 +283,6 @@ def contribute(out: Path, build_files: Path, dest: Path | None = None,
         env = {**os.environ, "GIT_AUTHOR_NAME": n, "GIT_AUTHOR_EMAIL": e,
                "GIT_COMMITTER_NAME": n, "GIT_COMMITTER_EMAIL": e}
     _git(dest, "commit", "-q", "-m", f"Adding {name} build-files", env=env)
-    body = pr_body(name, spec, run)
+    body = pr_body(name, spec, run, len(skipped_by_runner(out, name)))
     (dest.parent / "PR.md").write_text(body, encoding="utf-8", newline="\n")
     return dest

@@ -347,11 +347,13 @@ def render_readme(spec: PortSpec, results: dict[str, str] | None = None,
     up = spec.upstream or f"<{spec.name} upstream>"
     url = up.removesuffix(".git") if up.startswith("http") else ""
     title_link = f"[{spec.name}]({url})" if url else spec.name
+    did = "tested" if "Result" in r else "built"
     lines = [f"# {spec.name} for QNX", "",
-             f"{title_link} built for QNX 8.0. Port generated and verified by PortPilot.", "",
+             f"{title_link} built for QNX 8.0. Port generated and {did} by PortPilot.", "",
              "| | |", "|---|---|",
-             (f"| Tested | {r.get('Tested', 'QNX SDP 8.0, x86_64, QEMU target')} |" if spec.testing
-              else "| Built | QNX SDP 8.0, x86_64 (tests not built) |"),
+             (f"| Tested | {r.get('Tested', 'QNX SDP 8.0, x86_64, QEMU target')} |"
+              if "Result" in r else "| Built | QNX SDP 8.0, x86_64 (tests not "
+              f"{'run' if spec.testing else 'built'}) |"),
              f"| Upstream | `{spec.commit or 'HEAD'}`"
              + (" + `patches/qnx.patch`" if spec.has_patch else "") + " |"]
     if "Result" in r:

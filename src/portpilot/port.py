@@ -86,6 +86,16 @@ def latest_release_tag(url: str) -> str:
     return best[1]
 
 
+def _is_clone_of(dest: Path, src: str, tag: str) -> bool:
+    """Whether an earlier run's clone is this upstream at this tag ("" = default branch)."""
+    if not (dest / ".git").exists() or _git(["remote", "get-url", "origin"], dest,
+                                            check=False) != src:
+        return False
+    want = _git(["rev-parse", "-q", "--verify", f"{tag or 'origin/HEAD'}^{{commit}}"], dest,
+                check=False)
+    return bool(want) and want == _git(["rev-parse", "HEAD"], dest, check=False)
+
+
 def fetch(src: str, work: Path, ref: str | None = None) -> tuple[Path, str, str]:
     """Clone a URL (or use a local tree). Returns (tree, upstream url, ref): the tag that was
     cloned, else the short commit. `ref`: None = latest release tag, "HEAD" = default branch.
@@ -93,6 +103,9 @@ def fetch(src: str, work: Path, ref: str | None = None) -> tuple[Path, str, str]
     if "://" in src or src.startswith("git@"):
         dest = work / "upstream"
         tag = latest_release_tag(src) if ref is None else ("" if ref == "HEAD" else ref)
+        if dest.exists() and not _is_clone_of(dest, src, tag):
+            say_flush(f"      {dest} holds another library or version: cloning again")
+            shutil.rmtree(dest)
         for _ in range(3 if not dest.exists() else 0):  # a busy network resets connections
             r = subprocess.run(["git", "clone", "-q", "--depth", "1", "--recurse-submodules",
                                 "--shallow-submodules", *(["-b", tag] if tag else []), src,
@@ -204,14 +217,20 @@ def record_tests(out: Path, tr: Any, arch: str = "x86_64") -> dict[str, Any]:
         "results": [asdict(r) for r in tr.results]}
     (out / "run.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
     spec = load_spec(out / "spec.json")
-    readme = render_readme(spec, results={"Result": result_line(run["target_tests"])},
-                           changes=changes_from_run(run))
+    readme = render_readme(spec, results=_results(out, run), changes=changes_from_run(run))
     (Path(run["port_dir"]) / "README.md").write_text(readme, encoding="utf-8")
     _report(out)
     return run
 
 
-def result_line(tt: dict[str, Any]) -> str:
+def _results(out: Path, run: dict[str, Any]) -> dict[str, str]:
+    """The README's result rows: none when no test program ran on the target."""
+    from .results import skipped
+    tt = run.get("target_tests") or {}
+    return {"Result": result_line(tt, len(skipped(out, run["name"])))} if tt.get("total") else {}
+
+
+def result_line(tt: dict[str, Any], skipped: int = 0) -> str:
     """The port README's Result row, from a recorded target test run."""
     result = f"{tt['passed']}/{tt['total']} test programs pass on QNX"
     if c := tt.get("cases"):
@@ -220,6 +239,8 @@ def result_line(tt: dict[str, Any]) -> str:
         bad = ", ".join(r["name"] for r in tt.get("results", [])
                         if r["status"] != "PASS")[:200]
         result += f" (failing: {bad})"
+    if skipped:
+        result += f"; {skipped} skipped (listed in `qnxtests.sh`)"
     if lh := tt.get("localhost"):
         result += f"; the tests' localhost services ran on the host ({lh})"
     if svcs := tt.get("services"):
@@ -233,9 +254,8 @@ def refresh_port(out: Path) -> Path:
     recorded result), so a contribution never ships files from an older PortPilot."""
     run = json.loads((out / "run.json").read_text(encoding="utf-8"))
     port_dir = rerender(out, load_spec(out / "spec.json"))
-    if tt := run.get("target_tests"):
-        readme = render_readme(load_spec(out / "spec.json"),
-                               results={"Result": result_line(tt)},
+    if run.get("target_tests"):
+        readme = render_readme(load_spec(out / "spec.json"), results=_results(out, run),
                                changes=changes_from_run(run))
         (port_dir / "README.md").write_text(readme, encoding="utf-8", newline="\n")
     return port_dir
