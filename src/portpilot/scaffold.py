@@ -49,6 +49,7 @@ class PortSpec:
     has_patch: bool = False
     deps: list[str] = field(default_factory=list)  # official QNX ports this one needs
     toolchain: list[Setting] = field(default_factory=list)  # lines for the toolchain file
+    testing: bool = True  # False: the tests do not build for QNX, so they are left out
 
     def add_cflag(self, s: Setting) -> bool:
         if any(x.value == s.value for x in self.cflags):
@@ -346,10 +347,13 @@ def render_readme(spec: PortSpec, results: dict[str, str] | None = None,
     up = spec.upstream or f"<{spec.name} upstream>"
     url = up.removesuffix(".git") if up.startswith("http") else ""
     title_link = f"[{spec.name}]({url})" if url else spec.name
+    did = "tested" if "Result" in r else "built"
     lines = [f"# {spec.name} for QNX", "",
-             f"{title_link} built for QNX 8.0. Port generated and verified by PortPilot.", "",
+             f"{title_link} built for QNX 8.0. Port generated and {did} by PortPilot.", "",
              "| | |", "|---|---|",
-             f"| Tested | {r.get('Tested', 'QNX SDP 8.0, x86_64, QEMU target')} |",
+             (f"| Tested | {r.get('Tested', 'QNX SDP 8.0, x86_64, QEMU target')} |"
+              if "Result" in r else "| Built | QNX SDP 8.0, x86_64 (tests not "
+              f"{'run' if spec.testing else 'built'}) |"),
              f"| Upstream | `{spec.commit or 'HEAD'}`"
              + (" + `patches/qnx.patch`" if spec.has_patch else "") + " |"]
     if "Result" in r:
@@ -379,12 +383,15 @@ def render_readme(spec: PortSpec, results: dict[str, str] | None = None,
     for d in deps:
         lines.append(f'QNX_PROJECT_ROOT="$(pwd)/{d}" make -C build-files/ports/{d} install '
                      "JLEVEL=$(nproc)")
-    lines += [f'BUILD_TESTING=ON QNX_PROJECT_ROOT="$(pwd)/{spec.name}" \\',
+    lines += [("BUILD_TESTING=ON " if spec.testing else "")
+              + f'QNX_PROJECT_ROOT="$(pwd)/{spec.name}" \\',
               f"  make -C build-files/ports/{spec.name} install JLEVEL=$(nproc)",
               "```", "",
               "This installs into the SDP, as the other ports do. To use a staging area "
               "instead, add `INSTALL_ROOT_nto=$HOME/qnx-staging USE_INSTALL_ROOT=true` to "
-              + ("every `make` line." if deps else "the `make` line."), "",
+              + ("every `make` line." if deps else "the `make` line."), ""]
+    if spec.testing:
+        lines += [
               f"The tests go to `<install root>/x86_64/usr/local/bin/{spec.name}_tests/`.", "",
               "## Run the tests on the target", "", "```bash",
               "IP=<target-ip>        # QEMU: mkqnximage --getip",
@@ -396,6 +403,8 @@ def render_readme(spec: PortSpec, results: dict[str, str] | None = None,
               "```", "",
               "Each test prints a `PASS`/`FAIL`/`TIMEOUT` line, then a summary line. Logs are "
               f"written to `/data/{spec.name}/logs/`.", ""]
+    else:
+        lines += ["The library's tests are not part of this build.", ""]
     settings = [*spec.cmake_args, *spec.ldflags, *spec.cflags]
     if settings or spec.toolchain or spec.muslflt or changes:
         lines += ["## What is QNX-specific", ""]

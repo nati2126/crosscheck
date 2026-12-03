@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from .deps import MUSLFLT_URL, port_source
+from .results import skipped as skipped_by_runner
 
 
 class PrError(Exception):
@@ -74,7 +75,8 @@ def _build_step(name: str, testing: bool) -> list[str]:
             ""]
 
 
-def workflow(name: str, source: Checkout, deps: list[Checkout], patch: bool) -> str:
+def workflow(name: str, source: Checkout, deps: list[Checkout], patch: bool,
+             testing: bool = True) -> str:
     """The CI workflow, in the shape of the repo's own port workflows (libwebsockets.yml):
     it runs for pushes to main, manual runs, and PRs whose title names the port."""
     paths = [f'      - ".github/workflows/{name}.yml"', f'      - "ports/{name}/**"']
@@ -99,7 +101,7 @@ def workflow(name: str, source: Checkout, deps: list[Checkout], patch: bool) -> 
                   f"$GITHUB_WORKSPACE/build-files/ports/{name}/patches/qnx.patch", ""]
     for c in deps:
         lines += _build_step(c.name, testing=False)
-    lines += _build_step(name, testing=True)
+    lines += _build_step(name, testing=testing)
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -149,7 +151,7 @@ def _fixes(run: dict[str, Any]) -> list[dict[str, Any]]:
     return list(seen.values())
 
 
-def pr_body(name: str, spec: dict[str, Any], run: dict[str, Any]) -> str:
+def pr_body(name: str, spec: dict[str, Any], run: dict[str, Any], skipped: int = 0) -> str:
     """PR title line and description, built only from what the run recorded."""
     tt = run.get("target_tests") or {}
     lines = [f"# Adding {name} build-files", "",
@@ -159,6 +161,8 @@ def pr_body(name: str, spec: dict[str, Any], run: dict[str, Any]) -> str:
         res = f"{tt['passed']}/{tt['total']} test programs pass"
         if tt.get("cases"):
             res = f"{tt['cases'][0]}/{tt['cases'][1]} test cases ({res})"
+        if skipped:
+            res += f", {skipped} skipped (listed in `qnxtests.sh`)"
         lines += ["## Tested", "",
                   f"- QNX SDP 8.0, x86_64, QEMU target (mkqnximage): **{res}**."]
         bad = [r["name"] for r in tt.get("results", []) if r.get("status") != "PASS"]
@@ -263,7 +267,8 @@ def contribute(out: Path, build_files: Path, dest: Path | None = None,
     source = Checkout(name, gh_repo(spec["upstream"]), spec.get("commit", ""))
     wf = dest / ".github" / "workflows" / f"{name}.yml"
     wf.parent.mkdir(parents=True, exist_ok=True)
-    wf.write_text(workflow(name, source, deps, bool(spec.get("has_patch"))),
+    wf.write_text(workflow(name, source, deps, bool(spec.get("has_patch")),
+                           testing=bool(spec.get("testing", True))),
                   encoding="utf-8", newline="\n")
     readme = dest / "README.md"
     readme.write_text(add_readme_row(readme.read_text(encoding="utf-8"), name),
@@ -278,6 +283,6 @@ def contribute(out: Path, build_files: Path, dest: Path | None = None,
         env = {**os.environ, "GIT_AUTHOR_NAME": n, "GIT_AUTHOR_EMAIL": e,
                "GIT_COMMITTER_NAME": n, "GIT_COMMITTER_EMAIL": e}
     _git(dest, "commit", "-q", "-m", f"Adding {name} build-files", env=env)
-    body = pr_body(name, spec, run)
+    body = pr_body(name, spec, run, len(skipped_by_runner(out, name)))
     (dest.parent / "PR.md").write_text(body, encoding="utf-8", newline="\n")
     return dest

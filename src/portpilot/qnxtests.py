@@ -189,6 +189,14 @@ def generate(build_dir: Path, port: str) -> tuple[str, list[CTest]]:
     return render(ok, port, skipped), ok
 
 
+_SKIPPED = re.compile(r"^# skipped (?P<name>.+?): (?P<why>.*)$", re.M)
+
+
+def skipped_tests(script: str) -> list[tuple[str, str]]:
+    """(test, reason) for every CTest test a generated qnxtests.sh leaves out."""
+    return [(m.group("name"), m.group("why")) for m in _SKIPPED.finditer(script)]
+
+
 _LOCAL = re.compile(r"(?<![\w.-])(?:localhost|127\.0\.0\.1)(?![\w-]|\.\w)")
 
 

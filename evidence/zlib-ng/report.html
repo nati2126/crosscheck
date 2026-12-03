@@ -38,7 +38,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 <div class=top><div>
 <div class=mute>PortPilot report · QNX 8.0 · x86_64</div><h1>zlib-ng</h1>
 <div class=mute><a href="https://github.com/zlib-ng/zlib-ng">https://github.com/zlib-ng/zlib-ng</a> @ <code>2.3.3</code></div></div>
-<span class='pill ok'>Ported · 2/2 tests pass on QNX</span></div>
+<span class='pill warn'>Ported · 2/2 tests pass on QNX, 67 skipped</span></div>
 <div class=cards>
 <div class=card><b>1</b><span>build attempt(s), 29.2 s</span></div>
 <div class=card><b>0</b><span>changes by rule (each cites a source)</span></div>
@@ -48,6 +48,75 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 <div class=flow><span>scan</span><span>scaffold</span><span>build 1: ok</span><span>QNX tests: 2/2</span></div>
 <h2>What PortPilot changed, and why</h2>
 <p class="mute">No changes were needed.</p>
+<h2>Tests not run on QNX: 67</h2><div class=scroll><table><tr><th>Test</th><th>Why</th></tr>
+<tr><td><code>CVE-2002-0059</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2004-0797</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2005-1849</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2005-2096</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2018-25032-fixed-level-6</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2018-25032-default-level-6</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2018-25032-fixed-level-1</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2018-25032-default-level-1</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2018-25032-fixed-level-2</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>CVE-2018-25032-default-level-2</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-R</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-h</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-T</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-0</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-1</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-2</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-4</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-5</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-F</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-6</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-9</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-fireworks.jpg-f</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-R</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-h</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-T</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-0</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-1</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-2</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-4</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-5</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-F</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-6</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-9</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-lcet10.txt-f</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-R</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-h</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-T</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-0</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-1</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-2</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-4</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-5</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-F</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-6</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-9</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-paper-100k.pdf-f</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-detect-text-A</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-detect-binary-A</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-361</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-364</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-382</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-536-segfault</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-536-incomplete-read</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-536-zero-stored-block</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-751</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-1600-no-window-check</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>GH-1600-no-window-no-check</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-file_compress</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minideflate-file_compress</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-help</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minigzip-invalid</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minideflate-help</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>minideflate-invalid</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>switchlevels-help</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>makecrct</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>makefixed</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+<tr><td><code>maketrees</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
+</table></div>
 <h2>Needs a person's review</h2><div class=scroll><table><tr><th>Issue</th><th>Where</th><th>Source</th></tr>
 <tr><td>Linux-only CMake branch</td><td><code>CMakeLists.txt:741</code></td><td><code>cmake-linux-branch</code> · <a href="https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/porting_Deep_analysis.html">QNX porting guide: deep component analysis</a></td></tr>
 </table></div>
@@ -60,4 +129,4 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 </table></div>
 <h2>Dependency matrix</h2>
 <div class=scroll><table><tr><th>Dependency</th><th>Linux</th><th>QNX 8.0</th><th>Strategy</th><th>Auto-fix</th><th>Status</th></tr><tr><td><b>Linux-only CMake branch</b><br><span class=mute>Build configuration</span></td><td>if(LINUX) / CMAKE_SYSTEM_NAME STREQUAL &quot;Linux&quot;</td><td>QNX takes the else-branch</td><td>Check that the else-branch is right for QNX (POSIX features may be skipped).</td><td>assisted</td><td><span class='pill warn'>needs work</span><br><code>CMakeLists.txt:741</code></td></tr><tr><td><b>CMake check for a feature QNX lacks</b><br><span class=mute>Build configuration</span></td><td>feature detected</td><td>correctly not detected; the project&#x27;s fallback is used</td><td>No action if the project has a fallback; verify the fallback is tested.</td><td>-</td><td><span class='pill '>note</span><br><code>CMakeLists.txt:261</code>, <code>CMakeLists.txt:444</code></td></tr><tr><td><b>glibc-only headers</b><br><span class=mute>C library</span></td><td>features.h, error.h, argp.h, execinfo.h, endian.h, byteswap.h</td><td>not present</td><td>Remove or guard the include; use compiler builtins (__builtin_bswap32, __BYTE_ORDER__) for endian.h/byteswap.h.</td><td>assisted</td><td><span class='pill ok'>guarded</span><br><code>zbuild.h:174</code>, <code>zbuild.h:180</code></td></tr><tr><td><b>system header not in the QNX SDP</b><br><span class=mute>C library</span></td><td>header provided by glibc / the Linux kernel</td><td>not present in the QNX SDP</td><td>Find the QNX header that provides the same declarations, guard the include, or remove it. (Only reported when an SDP index is available.)</td><td>assisted</td><td><span class='pill ok'>guarded</span><br><code>fallback_builtins.h:7</code>, <code>functable.c:10</code></td></tr><tr><td><b>Linux kernel headers</b><br><span class=mute>Kernel</span></td><td>&lt;linux/...&gt;, &lt;asm/...&gt; kernel UAPI headers</td><td>no equivalent</td><td>Kernel-interface code: guard it out for QNX or reimplement with QNX APIs (devctl, resource managers).</td><td>no</td><td><span class='pill ok'>guarded</span><br><code>arch/arm/arm_features.c:7</code>, <code>arch/power/power_features.c:11</code></td></tr><tr><td><b>no libpthread / librt / libdl</b><br><span class=mute>Linking</span></td><td>-lpthread, -lrt, -ldl</td><td>all in libc (-lpthread etc. fail: &#x27;cannot find -lpthread&#x27;)</td><td>Drop pthread/rt/dl from the link line on QNX; use Threads::Threads and ${CMAKE_DL_LIBS}.</td><td>yes</td><td><span class='pill '>test only</span><br><code>test/CMakeLists.txt:248</code></td></tr><tr><td><b>system information</b><br><span class=mute>System info</span></td><td>sysinfo(), get_nprocs(), getloadavg(), getauxval()</td><td>sysconf(_SC_NPROCESSORS_ONLN), SYSPAGE</td><td>Use sysconf() for CPU count; other fields need QNX-specific code or removal.</td><td>assisted</td><td><span class='pill ok'>guarded</span><br><code>arch/arm/arm_features.c:31</code>, <code>arch/arm/arm_features.c:33</code></td></tr><tr><td><b>dependency not in the QNX SDP</b><br><span class=mute>Third-party libraries</span></td><td>library installed from the Linux distribution</td><td>not in the SDP: needs its own QNX port (check qnx-ports and repo.oss.qnx.com)</td><td>Port the dependency first (or disable the optional feature that needs it).</td><td>no</td><td><span class='pill ok'>guarded</span><br><code>zbuild.h:332</code>, <code>test/test_adler32.cc:17</code></td></tr></table></div>
-<footer>Generated 2026-11-20 17:09 by PortPilot 0.1.0. Port folder in the qnx-ports/build-files layout: <code>~/qnx-work/pp-batch-url/zlib-ng/zlib-ng</code>. AI ran locally; nothing left this machine.</footer></main></body></html>
+<footer>Generated 2026-12-03 12:11 by PortPilot 0.1.0. Port folder in the qnx-ports/build-files layout: <code>~/qnx-work/pp-batch-url/zlib-ng/zlib-ng</code>. No AI was asked.</footer></main></body></html>

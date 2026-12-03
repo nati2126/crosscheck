@@ -1,0 +1,243 @@
+make: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o'
+../common.mk:100: warning: overriding recipe for target 'install'
+~/qnx800/target/qnx/usr/include/mk/qtargets.mk:79: warning: ignoring old recipe for target 'install'
+../common.mk:100: warning: overriding recipe for target 'check'
+~/qnx800/target/qnx/usr/include/mk/qtargets.mk:136: warning: ignoring old recipe for target 'check'
+../common.mk:114: warning: overriding recipe for target 'clean'
+~/qnx800/target/qnx/usr/include/mk/qtargets.mk:119: warning: ignoring old recipe for target 'clean'
+../common.mk:114: warning: overriding recipe for target 'iclean'
+~/qnx800/target/qnx/usr/include/mk/qtargets.mk:122: warning: ignoring old recipe for target 'iclean'
+../common.mk:114: warning: overriding recipe for target 'spotless'
+~/qnx800/target/qnx/usr/include/mk/qtargets.mk:119: warning: ignoring old recipe for target 'spotless'
+cd build && cmake -DCMAKE_TOOLCHAIN_FILE=~/demo/sockpp-nofix/sockpp/qnx.nto.toolchain.cmake -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DCMAKE_C_FLAGS="  -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include" -DCMAKE_CXX_FLAGS="  -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include" -DCMAKE_EXE_LINKER_FLAGS="-L~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib -Wl,--build-id=md5 -lsocket" -DCMAKE_SHARED_LINKER_FLAGS="-L~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib -Wl,--build-id=md5 -lsocket" -DCMAKE_CXX_COMPILER_TARGET=gcc_ntox86_64 -DCMAKE_C_COMPILER_TARGET=gcc_ntox86_64 -DCMAKE_INSTALL_PREFIX="/usr/local" -DCMAKE_STAGING_PREFIX="~/demo/sockpp-nofix/work/stage/x86_64//usr/local" -DCMAKE_MODULE_PATH="~/qnx800/target/qnx/x86_64//usr/local/lib/cmake;~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib/cmake" -DCMAKE_FIND_ROOT_PATH="~/qnx800/target/qnx;~/qnx800/target/qnx/x86_64;~/demo/sockpp-nofix/work/stage/x86_64;~/demo/sockpp-nofix/work/stage" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_CATCH_DISCOVER_TESTS_DISCOVERY_MODE=PRE_TEST -DSOCKPP_BUILD_DOCUMENTATION=OFF -DSOCKPP_BUILD_TESTS=ON ~/demo/sockpp-nofix/work/src
+-- The C compiler identification is QCC 12.2.0
+-- The CXX compiler identification is QCC 12.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: ~/qnx800/host/linux/x86_64/usr/bin/qcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: ~/qnx800/host/linux/x86_64/usr/bin/q++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Creating shared library: sockpp
+-- Catch2 v3.6.0
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Configuring done (22.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build
+make[1]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+/usr/bin/cmake -S~/demo/sockpp-nofix/work/src -B~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/CMakeFiles ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build//CMakeFiles/progress.marks
+make  -f CMakeFiles/Makefile2 all
+make[2]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make  -f src/CMakeFiles/sockpp-objs.dir/build.make src/CMakeFiles/sockpp-objs.dir/depend
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build && /usr/bin/cmake -E cmake_depends "Unix Makefiles" ~/demo/sockpp-nofix/work/src ~/demo/sockpp-nofix/work/src/src ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/DependInfo.cmake "--color="
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make  -f src/CMakeFiles/sockpp-objs.dir/build.make src/CMakeFiles/sockpp-objs.dir/build
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[  4%] Building CXX object src/CMakeFiles/sockpp-objs.dir/acceptor.cpp.o
+[  8%] Building CXX object src/CMakeFiles/sockpp-objs.dir/connector.cpp.o
+[ 13%] Building CXX object src/CMakeFiles/sockpp-objs.dir/datagram_socket.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/acceptor.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/acceptor.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/acceptor.cpp.o.d -o CMakeFiles/sockpp-objs.dir/acceptor.cpp.o -c ~/demo/sockpp-nofix/work/src/src/acceptor.cpp
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/connector.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/connector.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/connector.cpp.o.d -o CMakeFiles/sockpp-objs.dir/connector.cpp.o -c ~/demo/sockpp-nofix/work/src/src/connector.cpp
+[ 17%] Building CXX object src/CMakeFiles/sockpp-objs.dir/inet_address.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/datagram_socket.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/datagram_socket.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/datagram_socket.cpp.o.d -o CMakeFiles/sockpp-objs.dir/datagram_socket.cpp.o -c ~/demo/sockpp-nofix/work/src/src/datagram_socket.cpp
+[ 21%] Building CXX object src/CMakeFiles/sockpp-objs.dir/inet6_address.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/inet_address.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/inet_address.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/inet_address.cpp.o.d -o CMakeFiles/sockpp-objs.dir/inet_address.cpp.o -c ~/demo/sockpp-nofix/work/src/src/inet_address.cpp
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/inet6_address.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/inet6_address.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/inet6_address.cpp.o.d -o CMakeFiles/sockpp-objs.dir/inet6_address.cpp.o -c ~/demo/sockpp-nofix/work/src/src/inet6_address.cpp
+[ 26%] Building CXX object src/CMakeFiles/sockpp-objs.dir/result.cpp.o
+[ 30%] Building CXX object src/CMakeFiles/sockpp-objs.dir/exception.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/result.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/result.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/result.cpp.o.d -o CMakeFiles/sockpp-objs.dir/result.cpp.o -c ~/demo/sockpp-nofix/work/src/src/result.cpp
+cc: warning - lang-c++ is deprecated
+[ 34%] Building CXX object src/CMakeFiles/sockpp-objs.dir/socket.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/exception.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/exception.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/exception.cpp.o.d -o CMakeFiles/sockpp-objs.dir/exception.cpp.o -c ~/demo/sockpp-nofix/work/src/src/exception.cpp
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/socket.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/socket.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/socket.cpp.o.d -o CMakeFiles/sockpp-objs.dir/socket.cpp.o -c ~/demo/sockpp-nofix/work/src/src/socket.cpp
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+[ 39%] Building CXX object src/CMakeFiles/sockpp-objs.dir/stream_socket.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/stream_socket.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/stream_socket.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/stream_socket.cpp.o.d -o CMakeFiles/sockpp-objs.dir/stream_socket.cpp.o -c ~/demo/sockpp-nofix/work/src/src/stream_socket.cpp
+cc: warning - lang-c++ is deprecated
+[ 43%] Building CXX object src/CMakeFiles/sockpp-objs.dir/unix/unix_address.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/src -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Wp,-MD,CMakeFiles/sockpp-objs.dir/unix/unix_address.cpp.o.d -Wp,-MT,src/CMakeFiles/sockpp-objs.dir/unix/unix_address.cpp.o -Wp,-MF,CMakeFiles/sockpp-objs.dir/unix/unix_address.cpp.o.d -o CMakeFiles/sockpp-objs.dir/unix/unix_address.cpp.o -c ~/demo/sockpp-nofix/work/src/src/unix/unix_address.cpp
+cc: warning - lang-c++ is deprecated
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[ 43%] Built target sockpp-objs
+make  -f CMakeFiles/sockpp.dir/build.make CMakeFiles/sockpp.dir/depend
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build && /usr/bin/cmake -E cmake_depends "Unix Makefiles" ~/demo/sockpp-nofix/work/src ~/demo/sockpp-nofix/work/src ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/CMakeFiles/sockpp.dir/DependInfo.cmake "--color="
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make  -f CMakeFiles/sockpp.dir/build.make CMakeFiles/sockpp.dir/build
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[ 47%] Linking CXX shared library libsockpp.so
+/usr/bin/cmake -E cmake_link_script CMakeFiles/sockpp.dir/link.txt --verbose=1
+~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -fPIC   -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -L~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib -Wl,--build-id=md5 -lsocket -shared -Wl,-soname,libsockpp.so.1 -o libsockpp.so.1.0.0 "src/CMakeFiles/sockpp-objs.dir/acceptor.cpp.o" "src/CMakeFiles/sockpp-objs.dir/connector.cpp.o" "src/CMakeFiles/sockpp-objs.dir/datagram_socket.cpp.o" "src/CMakeFiles/sockpp-objs.dir/exception.cpp.o" "src/CMakeFiles/sockpp-objs.dir/inet_address.cpp.o" "src/CMakeFiles/sockpp-objs.dir/inet6_address.cpp.o" "src/CMakeFiles/sockpp-objs.dir/result.cpp.o" "src/CMakeFiles/sockpp-objs.dir/socket.cpp.o" "src/CMakeFiles/sockpp-objs.dir/stream_socket.cpp.o" "src/CMakeFiles/sockpp-objs.dir/unix/unix_address.cpp.o" 
+/usr/bin/cmake -E cmake_symlink_library libsockpp.so.1.0.0 libsockpp.so.1 libsockpp.so
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[ 47%] Built target sockpp
+make  -f tests/unit/CMakeFiles/unit_tests.dir/build.make tests/unit/CMakeFiles/unit_tests.dir/depend
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build && /usr/bin/cmake -E cmake_depends "Unix Makefiles" ~/demo/sockpp-nofix/work/src ~/demo/sockpp-nofix/work/src/tests/unit ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/DependInfo.cmake "--color="
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make  -f tests/unit/CMakeFiles/unit_tests.dir/build.make tests/unit/CMakeFiles/unit_tests.dir/build
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[ 52%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_inet_address.cpp.o
+[ 56%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_socket.cpp.o
+[ 60%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_stream_socket.cpp.o
+[ 65%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_tcp_socket.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_socket.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_socket.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_socket.cpp.o.d -o CMakeFiles/unit_tests.dir/test_socket.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_socket.cpp
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_inet_address.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_inet_address.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_inet_address.cpp.o.d -o CMakeFiles/unit_tests.dir/test_inet_address.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_inet_address.cpp
+[ 69%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/unit_tests.cpp.o
+[ 73%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_datagram_socket.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_tcp_socket.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_tcp_socket.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_tcp_socket.cpp.o.d -o CMakeFiles/unit_tests.dir/test_tcp_socket.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_tcp_socket.cpp
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/unit_tests.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/unit_tests.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/unit_tests.cpp.o.d -o CMakeFiles/unit_tests.dir/unit_tests.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/unit_tests.cpp
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_stream_socket.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_stream_socket.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_stream_socket.cpp.o.d -o CMakeFiles/unit_tests.dir/test_stream_socket.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_stream_socket.cpp
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_datagram_socket.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_datagram_socket.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_datagram_socket.cpp.o.d -o CMakeFiles/unit_tests.dir/test_datagram_socket.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_datagram_socket.cpp
+[ 78%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_connector.cpp.o
+cc: warning - lang-c++ is deprecated
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_connector.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_connector.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_connector.cpp.o.d -o CMakeFiles/unit_tests.dir/test_connector.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_connector.cpp
+[ 82%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_acceptor.cpp.o
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_acceptor.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_acceptor.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_acceptor.cpp.o.d -o CMakeFiles/unit_tests.dir/test_acceptor.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_acceptor.cpp
+cc: warning - lang-c++ is deprecated
+cc: warning - lang-c++ is deprecated
+[ 86%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_unix_address.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_unix_address.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_unix_address.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_unix_address.cpp.o.d -o CMakeFiles/unit_tests.dir/test_unix_address.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_unix_address.cpp
+cc: warning - lang-c++ is deprecated
+[ 91%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_unix_stream_socket.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_unix_stream_socket.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_unix_stream_socket.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_unix_stream_socket.cpp.o.d -o CMakeFiles/unit_tests.dir/test_unix_stream_socket.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_unix_stream_socket.cpp
+cc: warning - lang-c++ is deprecated
+[ 95%] Building CXX object tests/unit/CMakeFiles/unit_tests.dir/test_unix_dgram_socket.cpp.o
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && ~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++  -I~/demo/sockpp-nofix/work/src/include -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/generated/include -I~/demo/sockpp-nofix/work/src/tests/unit -Wp,-isystem,~/demo/sockpp-nofix/work/stage/x86_64/usr/local/include -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -Wp,-MD,CMakeFiles/unit_tests.dir/test_unix_dgram_socket.cpp.o.d -Wp,-MT,tests/unit/CMakeFiles/unit_tests.dir/test_unix_dgram_socket.cpp.o -Wp,-MF,CMakeFiles/unit_tests.dir/test_unix_dgram_socket.cpp.o.d -o CMakeFiles/unit_tests.dir/test_unix_dgram_socket.cpp.o -c ~/demo/sockpp-nofix/work/src/tests/unit/test_unix_dgram_socket.cpp
+cc: warning - lang-c++ is deprecated
+[100%] Linking CXX executable unit_tests
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit && /usr/bin/cmake -E cmake_link_script CMakeFiles/unit_tests.dir/link.txt --verbose=1
+~/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntox86_64 -lang-c++   -I. -I~/demo/sockpp-nofix/sockpp/nto-x86_64-o -I~/demo/sockpp-nofix/sockpp -I~/demo/sockpp-nofix/work/stage/usr/include -I~/qnx800/target/qnx/usr/include   -I~/qnx800/target/qnx/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include -I~/demo/sockpp-nofix/work/stage//usr/local/include -O3 -DNDEBUG -O3 -DNDEBUG -L~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib -Wl,--build-id=md5 -lsocket CMakeFiles/unit_tests.dir/unit_tests.cpp.o CMakeFiles/unit_tests.dir/test_inet_address.cpp.o CMakeFiles/unit_tests.dir/test_socket.cpp.o CMakeFiles/unit_tests.dir/test_stream_socket.cpp.o CMakeFiles/unit_tests.dir/test_tcp_socket.cpp.o CMakeFiles/unit_tests.dir/test_datagram_socket.cpp.o CMakeFiles/unit_tests.dir/test_acceptor.cpp.o CMakeFiles/unit_tests.dir/test_connector.cpp.o CMakeFiles/unit_tests.dir/test_unix_address.cpp.o CMakeFiles/unit_tests.dir/test_unix_stream_socket.cpp.o CMakeFiles/unit_tests.dir/test_unix_dgram_socket.cpp.o -o unit_tests  -Wl,-rpath,~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ../../libsockpp.so.1.0.0 ~/demo/sockpp-nofix/work/stage/x86_64/usr/local/lib/libCatch2.so.3.6.0 
+cc: warning - lang-c++ is deprecated
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[100%] Built target unit_tests
+make[2]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+/usr/bin/cmake -E cmake_progress_start ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/CMakeFiles 0
+make[1]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+Installing...
+make[1]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+/usr/bin/cmake -S~/demo/sockpp-nofix/work/src -B~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/CMakeFiles ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build//CMakeFiles/progress.marks
+make  -f CMakeFiles/Makefile2 all
+make[2]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make  -f src/CMakeFiles/sockpp-objs.dir/build.make src/CMakeFiles/sockpp-objs.dir/depend
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build && /usr/bin/cmake -E cmake_depends "Unix Makefiles" ~/demo/sockpp-nofix/work/src ~/demo/sockpp-nofix/work/src/src ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/DependInfo.cmake "--color="
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/acceptor.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/connector.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/datagram_socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/exception.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/inet6_address.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/inet_address.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/result.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/stream_socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Dependencies file "src/CMakeFiles/sockpp-objs.dir/unix/unix_address.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/src/CMakeFiles/sockpp-objs.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target sockpp-objs
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make  -f src/CMakeFiles/sockpp-objs.dir/build.make src/CMakeFiles/sockpp-objs.dir/build
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make[3]: Nothing to be done for 'src/CMakeFiles/sockpp-objs.dir/build'.
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[ 43%] Built target sockpp-objs
+make  -f CMakeFiles/sockpp.dir/build.make CMakeFiles/sockpp.dir/depend
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build && /usr/bin/cmake -E cmake_depends "Unix Makefiles" ~/demo/sockpp-nofix/work/src ~/demo/sockpp-nofix/work/src ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/CMakeFiles/sockpp.dir/DependInfo.cmake "--color="
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make  -f CMakeFiles/sockpp.dir/build.make CMakeFiles/sockpp.dir/build
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make[3]: Nothing to be done for 'CMakeFiles/sockpp.dir/build'.
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[ 47%] Built target sockpp
+make  -f tests/unit/CMakeFiles/unit_tests.dir/build.make tests/unit/CMakeFiles/unit_tests.dir/depend
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+cd ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build && /usr/bin/cmake -E cmake_depends "Unix Makefiles" ~/demo/sockpp-nofix/work/src ~/demo/sockpp-nofix/work/src/tests/unit ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/DependInfo.cmake "--color="
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_acceptor.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_connector.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_datagram_socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_inet_address.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_stream_socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_tcp_socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_unix_address.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_unix_dgram_socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/test_unix_stream_socket.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Dependencies file "tests/unit/CMakeFiles/unit_tests.dir/unit_tests.cpp.o.d" is newer than depends file "~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/tests/unit/CMakeFiles/unit_tests.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target unit_tests
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make  -f tests/unit/CMakeFiles/unit_tests.dir/build.make tests/unit/CMakeFiles/unit_tests.dir/build
+make[3]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make[3]: Nothing to be done for 'tests/unit/CMakeFiles/unit_tests.dir/build'.
+make[3]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+[100%] Built target unit_tests
+make[2]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+/usr/bin/cmake -E cmake_progress_start ~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build/CMakeFiles 0
+make  -f CMakeFiles/Makefile2 preinstall
+make[2]: Entering directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+make[2]: Nothing to be done for 'preinstall'.
+make[2]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+Install the project...
+/usr/bin/cmake -P cmake_install.cmake
+-- Install configuration: "Release"
+-- Installing: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib/libsockpp.so.1.0.0
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib/libsockpp.so.1
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib/libsockpp.so
+-- Installing: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib/cmake/sockpp/sockppTargets.cmake
+-- Installing: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib/cmake/sockpp/sockppTargets-release.cmake
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/can_frame.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/can_address.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/unix_stream_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/unix_dgram_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/connector.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/unix_address.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/unix_connector.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/tcp6_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/tcp_connector.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/tcp_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/tcp_acceptor.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/datagram_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/udp_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/sock_address.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/stream_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/platform.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/unix_acceptor.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/inet6_address.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/tcp6_connector.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/exception.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/acceptor.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/inet_address.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/can_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/udp6_socket.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/tcp6_acceptor.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/result.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp
+-- Installing: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/include/sockpp/version.h
+-- Up-to-date: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib/cmake/sockpp/sockppConfig.cmake
+-- Installing: ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/lib/cmake/sockpp/sockppConfigVersion.cmake
+make[1]: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o/build'
+Tests, qnxtests.sh and shared libraries installed to ~/demo/sockpp-nofix/work/stage/x86_64//usr/local/bin/sockpp_tests
+Done.
+make: Leaving directory '~/demo/sockpp-nofix/sockpp/nto-x86_64-o'

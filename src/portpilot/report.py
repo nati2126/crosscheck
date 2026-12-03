@@ -18,6 +18,7 @@ from typing import Any
 from . import __version__
 from . import kb as kb_mod
 from .kb import KnowledgeBase
+from .results import skipped
 
 CSS = """
 :root{--bg:#f7f8fa;--card:#fff;--ink:#1b1f24;--mute:#5b6570;--line:#e3e6ea;--accent:#2557d6;
@@ -162,8 +163,11 @@ def render_html(out: Path, kb: KnowledgeBase | None = None) -> str:
     cases = tt.get("cases")
     tests_txt = (f"{cases[0]}/{cases[1]} test cases pass on QNX" if cases else
                  f"{tt.get('passed')}/{tt.get('total')} tests pass on QNX")
+    left_out = skipped(out, run["name"])
+    if left_out:
+        tests_txt += f", {len(left_out)} skipped"
     if run.get("ok") and tt.get("ok"):
-        verdict, vcls = f"Ported · {tests_txt}", "ok"
+        verdict, vcls = f"Ported · {tests_txt}", "warn" if left_out else "ok"
     elif run.get("ok") and tt:
         verdict, vcls = f"Built · {tests_txt}", "warn"
     elif run.get("ok") and run.get("tests_skipped"):
@@ -223,6 +227,12 @@ def render_html(out: Path, kb: KnowledgeBase | None = None) -> str:
 
     if run.get("tests_skipped"):
         h.append(f"<p class='pill warn'>{_e(run['tests_skipped'])}</p>")
+
+    if left_out:
+        h.append(f"<h2>Tests not run on QNX: {len(left_out)}</h2><div class=scroll><table>"
+                 "<tr><th>Test</th><th>Why</th></tr>")
+        h += [f"<tr><td><code>{_e(n)}</code></td><td>{_e(why)}</td></tr>" for n, why in left_out]
+        h.append("</table></div>")
 
     if run.get("scan_warnings"):
         h.append("<h2>Needs a person's review</h2><div class=scroll><table>"
@@ -294,8 +304,8 @@ def render_html(out: Path, kb: KnowledgeBase | None = None) -> str:
 
     h.append(f"<footer>Generated {datetime.now():%Y-%m-%d %H:%M} by PortPilot {__version__}. "
              "Port folder in the qnx-ports/build-files layout: "
-             f"<code>{_e(port_dir)}</code>. AI ran locally; nothing left this machine."
-             "</footer></main></body></html>")
+             f"<code>{_e(port_dir)}</code>."
+             + ("" if ai else " No AI was asked.") + "</footer></main></body></html>")
     return "\n".join(h)
 
 
