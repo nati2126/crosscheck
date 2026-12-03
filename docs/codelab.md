@@ -188,8 +188,9 @@ This is how [qnx-ports/build-files#347](https://github.com/qnx-ports/build-files
 
 - **`--ai`:** errors no rule explains go to a local model through Ollama
   (`qwen2.5-coder:7b` by default). Its edit is kept only if the rebuild shows the error
-  gone and nothing new broken; rejected edits are listed in the report. Your code never
-  leaves your machine.
+  gone and no new compile error in the edited file or the headers it includes; rejected
+  edits are listed in the report. With the default local model your code stays on your
+  machine.
 - **Redesigns:** some Linux APIs have no drop-in QNX equivalent, such as `epoll`
   (QNX: `ionotify`) and `inotify`. PortPilot does not fake those; the matrix marks them
   *manual*, with the porting guide's strategy.

@@ -1,7 +1,7 @@
 """Assistive AI fixes for build errors no rule covers. Local-first, verified, never trusted.
 
 - Provider: any OpenAI-compatible chat endpoint. Default: Ollama on this machine
-  (http://localhost:11434/v1, model qwen2.5-coder:7b). No key, nothing leaves the machine.
+  (http://localhost:11434/v1, model qwen2.5-coder:7b). No key; offline by default.
 - The model sees one error, the code around it and QNX facts from the SDP index, and must
   answer with exact SEARCH/REPLACE edits. Edits are limited to the files involved and to a few
   lines.
