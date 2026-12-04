@@ -1,18 +1,18 @@
 """QNX Port Atlas: scan many open-source libraries and rank what blocks them on QNX 8.0.
 
-    portpilot atlas scan atlas/candidates.json -o ~/qnx-work/atlas --limit 300
-    portpilot atlas report ~/qnx-work/atlas
+    crosscheck atlas scan atlas/candidates.json -o ~/qnx-work/atlas --limit 300
+    crosscheck atlas report ~/qnx-work/atlas
 
-Each candidate is shallow-cloned, scanned (the same scanner as `portpilot scan`, checked
+Each candidate is shallow-cloned, scanned (the same scanner as `crosscheck scan`, checked
 against your SDP index) and deleted again; only a small JSON record per library is kept.
 Each library gets a predicted tier from the rules it needs:
 
-    auto       everything it needs is fixed by a PortPilot rule (or nothing is needed)
+    auto       everything it needs is fixed by a Crosscheck rule (or nothing is needed)
     assisted   needs AI-assisted or small manual edits with a known POSIX replacement
     deps       needs a library the SDP does not have (port it first), nothing worse
     redesign   uses a Linux-only design (epoll, timerfd, CPU affinity, ...): a person decides
 
-The tier is a prediction. `portpilot port` then builds and tests the promising ones for real.
+The tier is a prediction. `crosscheck port` then builds and tests the promising ones for real.
 """
 
 from __future__ import annotations
@@ -252,7 +252,7 @@ def to_markdown(atlas: dict[str, Any], top: int = 15) -> str:
         out += ["", "## Most-wanted dependencies", "",
                 f"Of the {t['deps']} libraries blocked only by missing dependencies, "
                 f"{dep['deps_tier_all_ported']} need only libraries that already have an "
-                "official QNX port (`portpilot port` builds those first).", "",
+                "official QNX port (`crosscheck port` builds those first).", "",
                 "| Library (include folder) | Projects that include it | Only missing "
                 "dependency of | Official QNX port |", "|---|---|---|---|"]
         for e in dep["packages"][:top]:
@@ -263,6 +263,6 @@ def to_markdown(atlas: dict[str, Any], top: int = 15) -> str:
     for m, c in atlas["markets"].items():
         out.append(f"| {m} | {c.get('auto', 0)} | {c.get('assisted', 0)} | "
                    f"{c.get('deps', 0)} | {c.get('redesign', 0)} |")
-    out += ["", "_Tiers are predictions from the scan; `portpilot port` verifies them by "
+    out += ["", "_Tiers are predictions from the scan; `crosscheck port` verifies them by "
             "building and testing on QNX._", ""]
     return "\n".join(out)

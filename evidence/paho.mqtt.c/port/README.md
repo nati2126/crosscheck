@@ -1,6 +1,6 @@
 # paho.mqtt.c for QNX
 
-[paho.mqtt.c](https://github.com/eclipse-paho/paho.mqtt.c) built for QNX 8.0. Port generated and verified by PortPilot.
+[paho.mqtt.c](https://github.com/eclipse-paho/paho.mqtt.c) built for QNX 8.0. Port generated and verified by Crosscheck.
 
 | | |
 |---|---|

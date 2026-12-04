@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copy the outputs of real `portpilot port` runs into evidence/: the generated port (text
+# Copy the outputs of real `crosscheck port` runs into evidence/: the generated port (text
 # files only, no build tree), report.html, and the test output recorded on the QNX target.
 # usage: evidence/collect.sh RUNS_DIR [TARGET_IP]   (RUNS_DIR holds one folder per library)
 set -eu
@@ -46,5 +46,5 @@ if [ -n "$ip" ]; then
   ssh -o BatchMode=yes -i "$key" -o UserKnownHostsFile="$kh" "root@$ip" \
     'echo "$ uname -a"; uname -a; echo; echo "$ pidin info"; pidin info' > "$ev/qnx-target.txt"
 fi
-portpilot results "$runs" > "$ev/results.md"
+crosscheck results "$runs" > "$ev/results.md"
 clean "$ev/results.md"

@@ -1,5 +1,5 @@
-from portpilot.aieval import Case, commands, judge, summary, suspect
-from portpilot.diagnostics import Diagnostic
+from crosscheck.aieval import Case, commands, judge, summary, suspect
+from crosscheck.diagnostics import Diagnostic
 
 QCC = "/home/u/qnx800/host/linux/x86_64/usr/bin/qcc"
 
@@ -59,7 +59,7 @@ def test_summary_counts() -> None:
 
 
 def test_keep_build_edits_only_copies_cmake_files(tmp_path) -> None:  # type: ignore[no-untyped-def]
-    from portpilot.aieval import keep_build_edits
+    from crosscheck.aieval import keep_build_edits
 
     ported, src = tmp_path / "ported", tmp_path / "src"
     for root, cm, c in ((ported, "qnx", "fixed();"), (src, "linux", "orig();")):

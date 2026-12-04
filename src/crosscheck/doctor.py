@@ -1,4 +1,4 @@
-"""`portpilot doctor`: check that this machine can build, test and (optionally) AI-fix ports.
+"""`crosscheck doctor`: check that this machine can build, test and (optionally) AI-fix ports.
 
 Each check says what it found and, when something is missing, the one thing to do about it.
 Required checks decide the exit code; the QNX target and the local model are optional
@@ -80,7 +80,7 @@ def check_sdp_index(arch: str = "x86_64") -> Check:
 
     p = default_index_path(arch)
     return Check("SDP index", p.is_file(), str(p) if p.is_file() else "not built",
-                 "portpilot sdp-index   (once; reads your SDP, stays on this machine)")
+                 "crosscheck sdp-index   (once; reads your SDP, stays on this machine)")
 
 
 def check_build_files(explicit: str | None = None) -> Check:
@@ -147,9 +147,9 @@ def render(checks: list[Check]) -> tuple[str, int]:
     opt = [c for c in checks if not c.required and not c.ok]
     lines.append("")
     if bad:
-        lines.append(f"{len(bad)} required check(s) failed: portpilot cannot build ports yet.")
+        lines.append(f"{len(bad)} required check(s) failed: crosscheck cannot build ports yet.")
     else:
-        lines.append("ready to port: portpilot port <github url> -o <dir>"
+        lines.append("ready to port: crosscheck port <github url> -o <dir>"
                      + (" --no-tests" if any("target" in c.name or "VM" in c.name
                                               or "mkqnximage" in c.name for c in opt) else ""))
         if any(c.name.startswith("local model") for c in opt):

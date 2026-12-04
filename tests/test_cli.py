@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from portpilot.cli import main
-from portpilot.detect import detect
+from crosscheck.cli import main
+from crosscheck.detect import detect
 
 
 def test_detect(minilib: Path, tmp_path: Path) -> None:
@@ -24,7 +24,7 @@ def test_scan_writes_matrix(minilib: Path, tmp_path: Path,
     out = tmp_path / "out"
     assert main(["scan", str(minilib), "--no-sdp", "-o", str(out),
                  "-DCMAKE_REQUIRED_LIBRARIES=socket"]) == 0
-    assert (out / "matrix.md").read_text(encoding="utf-8").startswith("# PortPilot scan")
+    assert (out / "matrix.md").read_text(encoding="utf-8").startswith("# Crosscheck scan")
     data = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
     assert data["build_system"] == "cmake"
     assert "wrote" in capsys.readouterr().out

@@ -2,7 +2,7 @@
 
 The 50 most-starred CMake C/C++ libraries in a 2,000-repo candidate list that were not in
 qnx-ports/build-files, minus projects that cannot target QNX by their own description (Windows-only,
-bindings, GPU, desktop UI). `portpilot port`, no AI, no human help, 45 minutes each.
+bindings, GPU, desktop UI). `crosscheck port`, no AI, no human help, 45 minutes each.
 By package name, at least 5 of the 50 are packaged on repo.oss.qnx.com: fmt, jsoncpp and
 cxxopts (built here), doctest and cereal (not built).
 

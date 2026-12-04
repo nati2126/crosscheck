@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from portpilot.atlas import aggregate, tier, to_markdown
-from portpilot.target import boot_problem
+from crosscheck.atlas import aggregate, tier, to_markdown
+from crosscheck.target import boot_problem
 
 
 def need(rule: str, fix: str, severity: str = "fix", count: int = 1) -> dict[str, object]:
@@ -68,7 +68,7 @@ def test_vm_network_is_restarted_when_libvirt_reports_it_down(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import subprocess
 
-    from portpilot import target
+    from crosscheck import target
 
     calls: list[list[str]] = []
     state = {"active": "no", "start_rc": 0}
@@ -98,7 +98,7 @@ def test_vm_network_is_restarted_when_libvirt_reports_it_down(
 
 
 def test_most_wanted_dependencies_and_official_ports() -> None:
-    from portpilot.atlas import dependencies, package_of
+    from crosscheck.atlas import dependencies, package_of
 
     assert package_of("boost/asio.hpp") == "boost" and package_of("zmq.h") == "zmq"
 

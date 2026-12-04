@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from portpilot.kb import KnowledgeBase
-from portpilot.report import render_html
+from crosscheck.kb import KnowledgeBase
+from crosscheck.report import render_html
 
 
 def make_run(tmp_path: Path) -> Path:
@@ -71,7 +71,7 @@ def test_failed_run_lists_what_is_left(tmp_path: Path, kb: KnowledgeBase) -> Non
 
 
 def test_matrix_row_fixed_by_an_applied_rule() -> None:
-    from portpilot.report import _matrix_html
+    from crosscheck.report import _matrix_html
     m = {"matrix": [{"dependency": "socket API lives in libsocket", "category": "Linking",
                      "linux_standard": "libc", "qnx_equivalent": "libsocket",
                      "porting_strategy": "link -lsocket", "auto_fixable": "yes",

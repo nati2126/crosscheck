@@ -8,11 +8,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from portpilot import fixes as fx
-from portpilot.diagnostics import parse
-from portpilot.kb import KnowledgeBase
-from portpilot.port import _in_test_code
-from portpilot.scaffold import PortSpec
+from crosscheck import fixes as fx
+from crosscheck.diagnostics import parse
+from crosscheck.kb import KnowledgeBase
+from crosscheck.port import _in_test_code
+from crosscheck.scaffold import PortSpec
 
 
 def _cmake_error(file: str, msg: str) -> str:

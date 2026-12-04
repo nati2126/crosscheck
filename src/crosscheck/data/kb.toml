@@ -1,14 +1,14 @@
-# PortPilot knowledge base: Linux features that need attention when porting to QNX 8.0.
+# Crosscheck knowledge base: Linux features that need attention when porting to QNX 8.0.
 #
 # Every rule cites at least one source:
 #   qnx-*  the official QNX porting guide
-#   gt-*   PortPilot ground truth (real ports + probes run on QNX 8.0, see docs/ground-truth.md)
-#   sdp    the QNX SDP 8.0 inventory (`portpilot sdp-index`); availability is re-checked against
+#   gt-*   Crosscheck ground truth (real ports + probes run on QNX 8.0, see docs/ground-truth.md)
+#   sdp    the QNX SDP 8.0 inventory (`crosscheck sdp-index`); availability is re-checked against
 #          YOUR SDP whenever an index is present.
 #
-# fix:      rule      PortPilot applies a known, safe transformation
+# fix:      rule      Crosscheck applies a known, safe transformation
 #           assisted  small, local change; AI-assisted, kept only if the build/tests pass
-#           manual    needs a redesign; PortPilot links the guidance
+#           manual    needs a redesign; Crosscheck links the guidance
 #           none      informational
 # severity: blocker   will not compile/link/run on QNX as-is
 #           fix       will not build as-is, but the fix is mechanical
@@ -31,7 +31,7 @@ url = "https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/s
 title = "qnx-ports/build-files: official QNX ports"
 url = "https://github.com/qnx-ports/build-files"
 [sources.sdp]
-title = "QNX SDP 8.0 inventory (portpilot sdp-index: exported symbols and headers)"
+title = "QNX SDP 8.0 inventory (crosscheck sdp-index: exported symbols and headers)"
 url = "docs/ground-truth.md#sdp-inventory"
 [sources.gt-F001]
 title = "Ground truth F-001: POSIX regex is in libregex"
@@ -172,7 +172,7 @@ title = "inotify"
 category = "Event handling"
 linux = "inotify (sys/inotify.h, in libc)"
 qnx = "inotify in libfsnotify (-lfsnotify), or devctl() + resource manager"
-strategy = "Link -lfsnotify. The porting guide suggests devctl() + a resource manager; SDP 8.0 also ships an inotify API in libfsnotify (runtime behaviour not yet verified by PortPilot)."
+strategy = "Link -lfsnotify. The porting guide suggests devctl() + a resource manager; SDP 8.0 also ships an inotify API in libfsnotify (runtime behaviour not yet verified by Crosscheck)."
 fix = "rule"
 severity = "warn"
 headers = []
@@ -764,7 +764,7 @@ id = "link-sdp-library"
 title = "function lives in a separate SDP library"
 category = "Linking"
 linux = "function in libc (or already linked)"
-qnx = "the SDP library that exports it (portpilot sdp-index)"
+qnx = "the SDP library that exports it (crosscheck sdp-index)"
 strategy = "Link the library the SDP index names for the undefined symbol."
 fix = "rule"
 severity = "fix"
@@ -881,7 +881,7 @@ title = "the build needs a tool the host does not have"
 category = "Build configuration"
 linux = "the tool is installed on the developer's machine"
 qnx = "same on the QNX build host: the cross build runs host tools (protoc, flex, bison...)"
-strategy = "Install the tool on the build host; PortPilot names the Ubuntu package."
+strategy = "Install the tool on the build host; Crosscheck names the Ubuntu package."
 fix = "manual"
 severity = "blocker"
 trigger = "build"

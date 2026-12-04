@@ -281,7 +281,7 @@ endif
 
 def _comment(s: Setting) -> list[str]:
     """The setting and its reason. A source is cited only when it is a URL that means
-    something inside the port's own repo (a QNX doc page, not a PortPilot doc path, which
+    something inside the port's own repo (a QNX doc page, not a Crosscheck doc path, which
     would be a dead link in build-files; report.html keeps every source)."""
     keep = s.source.startswith(("https://", "http://")) and \
         "github.com/qnx-ports/build-files" not in s.source
@@ -349,7 +349,7 @@ def render_readme(spec: PortSpec, results: dict[str, str] | None = None,
     title_link = f"[{spec.name}]({url})" if url else spec.name
     did = "tested" if "Result" in r else "built"
     lines = [f"# {spec.name} for QNX", "",
-             f"{title_link} built for QNX 8.0. Port generated and {did} by PortPilot.", "",
+             f"{title_link} built for QNX 8.0. Port generated and {did} by Crosscheck.", "",
              "| | |", "|---|---|",
              (f"| Tested | {r.get('Tested', 'QNX SDP 8.0, x86_64, QEMU target')} |"
               if "Result" in r else "| Built | QNX SDP 8.0, x86_64 (tests not "

@@ -1,6 +1,6 @@
 # libcoap for QNX
 
-[libcoap](https://github.com/obgm/libcoap) built for QNX 8.0. Port generated and verified by PortPilot.
+[libcoap](https://github.com/obgm/libcoap) built for QNX 8.0. Port generated and verified by Crosscheck.
 
 | | |
 |---|---|

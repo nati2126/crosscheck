@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from portpilot import fixes as fx
-from portpilot.diagnostics import parse
-from portpilot.kb import KnowledgeBase
-from portpilot.scaffold import PortSpec
+from crosscheck import fixes as fx
+from crosscheck.diagnostics import parse
+from crosscheck.kb import KnowledgeBase
+from crosscheck.scaffold import PortSpec
 
 MULTI = "cc: Can't specify -P, -C, -E, -c or -S with -o and have multiple files\n"
 

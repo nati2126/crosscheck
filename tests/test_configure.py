@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from portpilot.configure import (
+from crosscheck.configure import (
     UNDEF,
     CExpr,
     ConfigureModel,
@@ -16,7 +16,7 @@ from portpilot.configure import (
     predict_check,
     target_seed,
 )
-from portpilot.sdp_index import SdpIndex
+from crosscheck.sdp_index import SdpIndex
 
 
 def env(**values: str | None) -> Env:

@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "portpilot"
+name = "crosscheck"
 version = "0.1.0"
 description = "Port Linux C/C++ libraries to QNX 8.0: scan, fix, build, and verify on a QNX target."
 readme = "README.md"
@@ -16,10 +16,10 @@ dependencies = []
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [project.scripts]
-portpilot = "portpilot.cli:main"
+crosscheck = "crosscheck.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/portpilot"]
+packages = ["src/crosscheck"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -38,4 +38,4 @@ files = ["src"]
 
 [tool.ruff.lint.per-file-ignores]
 # make/CMake templates must stay byte-identical to the build-files conventions
-"src/portpilot/scaffold.py" = ["E501"]
+"src/crosscheck/scaffold.py" = ["E501"]

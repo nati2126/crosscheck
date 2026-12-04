@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from portpilot.scaffold import (
+from crosscheck.scaffold import (
     ARCH_MAKEFILE,
     TOP_MAKEFILE,
     PortSpec,
@@ -149,9 +149,9 @@ def test_readme_is_short_and_has_the_commands() -> None:
 
 def test_readme_builds_dependencies_first_in_the_official_workspace(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    from portpilot.scaffold import PortSpec, render_readme
+    from crosscheck.scaffold import PortSpec, render_readme
 
-    monkeypatch.setenv("PORTPILOT_BUILD_FILES", "/nonexistent")
+    monkeypatch.setenv("CROSSCHECK_BUILD_FILES", "/nonexistent")
     monkeypatch.setenv("HOME", "/nonexistent")
     spec = PortSpec("sockpp", "https://github.com/fpagliughi/sockpp.git", "v1.0.0",
                     has_patch=True, deps=["Catch2"])
@@ -166,7 +166,7 @@ def test_readme_builds_dependencies_first_in_the_official_workspace(
 
 
 def test_deps_add_the_plain_install_root() -> None:
-    from portpilot.scaffold import PortSpec, render_common_mk
+    from crosscheck.scaffold import PortSpec, render_common_mk
 
     assert "$(CMAKE_FIND_ROOT_PATH);$(INSTALL_ROOT)\n" in render_common_mk(
         PortSpec("mozjpeg", deps=["libpng"]))
@@ -175,7 +175,7 @@ def test_deps_add_the_plain_install_root() -> None:
 
 def test_deps_put_the_stage_on_the_compile_and_link_paths() -> None:
     """libcoap links -lcunit and includes <CUnit/CUnit.h> without find_package."""
-    from portpilot.scaffold import PortSpec, render_common_mk
+    from crosscheck.scaffold import PortSpec, render_common_mk
 
     mk = render_common_mk(PortSpec("libcoap", deps=["cunit"]))
     assert "CFLAGS += -I$(INSTALL_ROOT)/$(PREFIX)/include\n" in mk

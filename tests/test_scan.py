@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from portpilot import kb as kb_mod
-from portpilot.matrix import build_rows, summary, to_json, to_markdown
-from portpilot.models import Finding, ScanResult
-from portpilot.scan import scan_project
+from crosscheck import kb as kb_mod
+from crosscheck.matrix import build_rows, summary, to_json, to_markdown
+from crosscheck.models import Finding, ScanResult
+from crosscheck.scan import scan_project
 
 
 def by_rule(result: ScanResult, rule: str) -> list[Finding]:
@@ -126,8 +126,8 @@ def test_scan_without_sdp_still_works(minilib: Path, monkeypatch: pytest.MonkeyP
 def test_optional_headers_do_not_block(tmp_path: Path) -> None:
     """spdlog: include/spdlog/sinks/kafka_sink.h needs librdkafka, but no compiled source
     includes it; only users who want that sink do."""
-    from portpilot.models import Finding
-    from portpilot.scan import mark_optional_headers
+    from crosscheck.models import Finding
+    from crosscheck.scan import mark_optional_headers
     inc = tmp_path / "include" / "lib"
     (inc / "sinks").mkdir(parents=True)
     (tmp_path / "src").mkdir()
@@ -146,7 +146,7 @@ def test_optional_headers_do_not_block(tmp_path: Path) -> None:
 
 
 def test_scan_reports_bsd_only_sockaddr_length(tmp_path: Path) -> None:
-    from portpilot.scan import scan_project
+    from crosscheck.scan import scan_project
 
     (tmp_path / "CMakeLists.txt").write_text("project(x C)\nadd_library(x src/a.c)\n")
     (tmp_path / "src").mkdir()

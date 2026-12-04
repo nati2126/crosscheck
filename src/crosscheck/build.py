@@ -79,7 +79,7 @@ def run_make(port_dir: Path, src: Path, stage: Path, log: Path, *, arch: str = "
                                 timeout=timeout).returncode
         except subprocess.TimeoutExpired:
             rc = -1
-            fh.write("\nportpilot: build timed out\n")
+            fh.write("\ncrosscheck: build timed out\n")
     secs = time.perf_counter() - t0
     parsed = parse(log.read_text(encoding="utf-8", errors="replace"))
     return BuildResult(ok=rc == 0, rc=rc, seconds=secs, log=log, parsed=parsed)

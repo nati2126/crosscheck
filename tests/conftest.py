@@ -1,5 +1,5 @@
 """Shared fixtures. Everything here is synthetic: CI has no QNX SDP, so the "SDP" is a small
-hand-written index plus a few fake headers that mimic the QNX 8.0 layout facts PortPilot
+hand-written index plus a few fake headers that mimic the QNX 8.0 layout facts Crosscheck
 relies on (socket APIs in libsocket, AF_INET6 only in <sys/socket.h>, no epoll, ...).
 Nothing is copied from the real SDP."""
 
@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from portpilot import kb as kb_mod
-from portpilot.kb import KnowledgeBase
-from portpilot.models import ScanResult
-from portpilot.scan import scan_project
-from portpilot.sdp_index import SdpIndex
+from crosscheck import kb as kb_mod
+from crosscheck.kb import KnowledgeBase
+from crosscheck.models import ScanResult
+from crosscheck.scan import scan_project
+from crosscheck.sdp_index import SdpIndex
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

@@ -1,7 +1,7 @@
 # Probes
 
 Small C programs that measure one QNX behaviour each. They back the facts in
-[docs/ground-truth.md](../docs/ground-truth.md), which PortPilot's rules cite.
+[docs/ground-truth.md](../docs/ground-truth.md), which Crosscheck's rules cite.
 
 | Probe | Fact | Run |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from portpilot.sdp_index import SdpIndex, _lib_name
+from crosscheck.sdp_index import SdpIndex, _lib_name
 
 
 def test_link_flags(fake_sdp: SdpIndex) -> None:

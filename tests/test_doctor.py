@@ -1,10 +1,10 @@
-"""portpilot doctor: required checks decide the exit code; target and AI are optional."""
+"""crosscheck doctor: required checks decide the exit code; target and AI are optional."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from portpilot.doctor import Check, check_sdp, render
+from crosscheck.doctor import Check, check_sdp, render
 
 
 def test_required_failure_sets_exit_code_and_prints_fix() -> None:
@@ -22,7 +22,7 @@ def test_optional_failures_still_ready_without_tests_or_ai() -> None:
                        Check("local model for --ai (m)", False, "no endpoint", "y",
                              required=False)])
     assert rc == 0
-    assert "ready to port: portpilot port <github url> -o <dir> --no-tests" in text
+    assert "ready to port: crosscheck port <github url> -o <dir> --no-tests" in text
     assert "the rules work without it" in text
 
 

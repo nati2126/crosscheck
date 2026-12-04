@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from portpilot.cpp_text import Frame, classify_guard, guard_frames, path_guard, strip_code
+from crosscheck.cpp_text import Frame, classify_guard, guard_frames, path_guard, strip_code
 
 
 def test_strip_code_keeps_lines_and_blanks_literals() -> None:

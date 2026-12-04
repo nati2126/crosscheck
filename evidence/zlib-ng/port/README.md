@@ -1,6 +1,6 @@
 # zlib-ng for QNX
 
-[zlib-ng](https://github.com/zlib-ng/zlib-ng) built for QNX 8.0. Port generated and verified by PortPilot.
+[zlib-ng](https://github.com/zlib-ng/zlib-ng) built for QNX 8.0. Port generated and verified by Crosscheck.
 
 | | |
 |---|---|

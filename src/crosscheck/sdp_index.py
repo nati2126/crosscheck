@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 INDEX_VERSION = 2
-DEFAULT_CACHE = Path.home() / ".cache" / "portpilot"
+DEFAULT_CACHE = Path.home() / ".cache" / "crosscheck"
 
 # nm -D output: "<addr> <type> <name>[@version]"; defined code/data/weak symbols only.
 _NM_DEFINED = re.compile(r"^[0-9a-fA-F]*\s+([TDBRWVi])\s+([A-Za-z_][\w.$]*?)(?:@@?\S+)?$")

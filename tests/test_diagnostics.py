@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from portpilot.diagnostics import Diagnostic, parse
+from crosscheck.diagnostics import Diagnostic, parse
 
 DIAG = Path(__file__).parent / "data" / "diag"
 

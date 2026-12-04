@@ -1,6 +1,6 @@
 """Self-contained HTML report for one port run (no external assets; opens offline).
 
-    portpilot report <output-dir>      # writes <output-dir>/report.html
+    crosscheck report <output-dir>      # writes <output-dir>/report.html
 
 Shows the verdict, every change with its reason and evidence (rule + cited source, or AI +
 the rebuild that verified it), the build attempts, the AI log including rejected edits, the
@@ -125,7 +125,7 @@ def _diff_html(patch: str) -> str:
 
 
 def _matrix_html(matrix: dict[str, Any], fixed: set[str] | None = None) -> str:
-    """`fixed`: rules PortPilot applied in this run; their rows read "fixed by rule"."""
+    """`fixed`: rules Crosscheck applied in this run; their rows read "fixed by rule"."""
     rows = matrix.get("matrix", [])
     if not rows:
         return '<p class="mute">The scan found no Linux-only dependencies.</p>'
@@ -188,9 +188,9 @@ def render_html(out: Path, kb: KnowledgeBase | None = None) -> str:
 
     h = [f"<!doctype html><html lang=en><head><meta charset=utf-8>"
          f"<meta name=viewport content='width=device-width,initial-scale=1'>"
-         f"<title>PortPilot · {_e(run['name'])}</title><style>{CSS}</style></head><body><main>",
+         f"<title>Crosscheck · {_e(run['name'])}</title><style>{CSS}</style></head><body><main>",
          "<div class=top><div>",
-         f"<div class=mute>PortPilot report · QNX 8.0 · x86_64</div><h1>{_e(run['name'])}</h1>",
+         f"<div class=mute>Crosscheck report · QNX 8.0 · x86_64</div><h1>{_e(run['name'])}</h1>",
          f"<div class=mute>{up_html}{commit}</div></div>",
          f"<span class='pill {vcls}'>{_e(verdict)}</span></div>",
          "<div class=cards>",
@@ -213,7 +213,7 @@ def render_html(out: Path, kb: KnowledgeBase | None = None) -> str:
                     f"QNX tests: {tt['passed']}/{tt['total']}")
     h.append("<div class=flow>" + "".join(f"<span>{_e(s)}</span>" for s in flow) + "</div>")
 
-    h.append("<h2>What PortPilot changed, and why</h2>")
+    h.append("<h2>What Crosscheck changed, and why</h2>")
     if changes:
         h.append("<div class=scroll><table><tr><th>By</th><th>Change</th><th>Why</th>"
                  "<th>Evidence</th></tr>")
@@ -302,7 +302,7 @@ def render_html(out: Path, kb: KnowledgeBase | None = None) -> str:
                  "shipped as <code>patches/qnx.patch</code></p>")
         h.append(_diff_html(patch))
 
-    h.append(f"<footer>Generated {datetime.now():%Y-%m-%d %H:%M} by PortPilot {__version__}. "
+    h.append(f"<footer>Generated {datetime.now():%Y-%m-%d %H:%M} by Crosscheck {__version__}. "
              "Port folder in the qnx-ports/build-files layout: "
              f"<code>{_e(port_dir)}</code>."
              + ("" if ai else " No AI was asked.") + "</footer></main></body></html>")

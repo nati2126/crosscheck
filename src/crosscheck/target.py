@@ -145,7 +145,7 @@ def vm_start(vm_dir: Path, env: dict[str, str], key: str = "", known_hosts: str 
         raise TargetError("mkqnximage not found: source qnxsdp-env.sh")
     ensure_vm_network(vm_dir, env)
     if not vm_running():
-        log = vm_dir / "output" / "portpilot-run.log"
+        log = vm_dir / "output" / "crosscheck-run.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         # never pipe mkqnximage --run: the background qemu keeps the pipe open
         with open(log, "w") as fh:

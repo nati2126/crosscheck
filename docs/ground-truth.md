@@ -1,7 +1,7 @@
-# Ground truth: QNX 8.0 facts PortPilot relies on
+# Ground truth: QNX 8.0 facts Crosscheck relies on
 
 We ported two libraries to QNX 8.0 by hand (fmt: 602/602 tests pass, nng: 64/64) and wrote
-down every problem. Each rule in PortPilot's knowledge base that is not from the QNX docs
+down every problem. Each rule in Crosscheck's knowledge base that is not from the QNX docs
 cites one of the sections below. Probes are in [`probes/`](../probes/).
 
 Setup: QNX SDP 8.0, `qcc -Vgcc_ntox86_64` (gcc 12.2), QEMU x86_64 target, Nov 2026.
@@ -12,7 +12,7 @@ Setup: QNX SDP 8.0, `qcc -Vgcc_ntox86_64` (gcc 12.2), QEMU x86_64 target, Nov 20
 - **Symptom:** `undefined reference to 'regcomp'` (also `regexec`, `regfree`).
 - **Fact:** the POSIX regex functions are in `libregex.so.1`.
 - **Fix:** link `-lregex`.
-- **PortPilot:** the SDP index maps every symbol to its library, so any missing `-l` is found
+- **Crosscheck:** the SDP index maps every symbol to its library, so any missing `-l` is found
   the same way (`-lsocket`, `-lregex`, `-lm`, ...).
 
 <a id="f-002"></a>
@@ -23,14 +23,14 @@ Setup: QNX SDP 8.0, `qcc -Vgcc_ntox86_64` (gcc 12.2), QEMU x86_64 target, Nov 20
 - **Fact:** QNX libc picks another leading hex digit for `%a` (allowed by C11) and is not exact
   for `%.1000Lf`.
 - **Fix:** link the `muslflt` port (as other qnx-ports do); then 602/602 pass.
-- **PortPilot:** warns when tests compare float output with the C library.
+- **Crosscheck:** warns when tests compare float output with the C library.
 
 <a id="f-003"></a>
 ## F-003: there is no `<sys/errno.h>`
 
 - **Symptom:** `fatal error: sys/errno.h: No such file or directory`.
 - **Fix:** include `<errno.h>` (standard C, works everywhere).
-- **PortPilot:** rule `nonstandard-sys-headers`, auto-fix.
+- **Crosscheck:** rule `nonstandard-sys-headers`, auto-fix.
 
 <a id="f-004"></a>
 ## F-004: CMake checks fail silently on QNX
@@ -43,7 +43,7 @@ No build error: features are just switched off. In nng this disabled IPv6, `sock
 - **Cause B:** `AF_INET6` is defined only in `<sys/socket.h>`, and `<netinet/in.h>` does not
   include it. `check_symbol_exists(AF_INET6 netinet/in.h ...)` fails. **Fix:** check
   `"sys/socket.h;netinet/in.h"`.
-- **PortPilot:** predicts every check result from the SDP. On nng it matches the real QNX
+- **Crosscheck:** predicts every check result from the SDP. On nng it matches the real QNX
   `CMakeCache.txt` for 42 of 44 checks, 0 wrong (the other 2 are reported as unknown).
 
 <a id="f-005"></a>
@@ -53,7 +53,7 @@ No build error: features are just switched off. In nng this disabled IPv6, `sock
 - **Fact:** `poll()` on the read end returns `POLLIN` only. A socketpair returns `POLLIN|POLLHUP`.
   Probe: `pipe_pollhup.c`.
 - **Fix:** don't use POLLHUP as a shutdown signal; use an explicit flag.
-- **PortPilot:** rule `pollhup-pipe` (warning).
+- **Crosscheck:** rule `pollhup-pipe` (warning).
 
 <a id="f-006"></a>
 ## F-006: `getaddrinfo` returns `EAI_ADDRFAMILY`
@@ -61,7 +61,7 @@ No build error: features are just switched off. In nng this disabled IPv6, `sock
 - **Fact:** for a malformed numeric host QNX returns `EAI_ADDRFAMILY` (1); glibc returns
   `EAI_NONAME`. Probe: `nng_errnos.c`.
 - **Fix:** handle `EAI_ADDRFAMILY` (inside `#ifdef`) next to `EAI_NONAME`.
-- **PortPilot:** rule `eai-addrfamily`.
+- **Crosscheck:** rule `eai-addrfamily`.
 
 <a id="f-007"></a>
 ## F-007: different errno for the same error
@@ -76,7 +76,7 @@ No build error: features are just switched off. In nng this disabled IPv6, `sock
 - **Fact:** `connect()` to a socket file with no listener fails with `ENOENT`, not
   `ECONNREFUSED`. Probe: `nng_errnos.c`.
 - **Fix:** treat `ENOENT` like `ECONNREFUSED` when cleaning up stale sockets.
-- **PortPilot:** rule `unix-stale-socket`.
+- **Crosscheck:** rule `unix-stale-socket`.
 - **Note:** errno *numbers* differ from Linux too (`ECONNREFUSED` is 261).
 
 <a id="f-009"></a>
@@ -85,14 +85,14 @@ No build error: features are just switched off. In nng this disabled IPv6, `sock
 - **Fact:** one 4-byte read costs about 25 µs (a message to the `random` resource manager).
   Reading 4 KiB at once is about 180× cheaper per byte. Probe: `urandom_cost.c`.
 - **Effect:** nng's 5 MiB test message, filled byte by byte, takes 137 s on QEMU.
-- **PortPilot:** rule `urandom-cost` (info); test timeouts are scaled for QEMU.
+- **Crosscheck:** rule `urandom-cost` (info); test timeouts are scaled for QEMU.
 
 <a id="f-010"></a>
 ## F-010: socketpair sockets have no peer credentials
 
 - **Fact:** `getpeereid()` and `LOCAL_PEERCRED` fail with `ENOTCONN` on socketpair sockets.
   They work on `connect()`/`accept()` sockets. Probe: `peercred.c`.
-- **PortPilot:** rule `so-peercred`.
+- **Crosscheck:** rule `so-peercred`.
 
 <a id="f-011"></a>
 ## F-011: no libpthread, librt or libdl
@@ -100,7 +100,7 @@ No build error: features are just switched off. In nng this disabled IPv6, `sock
 - **Fact:** `-lpthread`, `-lrt` and `-ldl` fail with `cannot find -l...`. The functions are in
   libc. `-pthread` works. Probe: `link_flags.sh`.
 - **Fix:** drop those libraries on QNX; use `Threads::Threads` and `${CMAKE_DL_LIBS}`.
-- **PortPilot:** rules `link-libc-only` and `cmake-check-lib-in-libc`.
+- **Crosscheck:** rules `link-libc-only` and `cmake-check-lib-in-libc`.
 
 <a id="f-012"></a>
 ## F-012: Linux-only identifiers that stop the compile
@@ -121,7 +121,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
 - **`<sys/syscall.h>`** does not exist. `gettid()` is declared in `<sys/process.h>`.
 - **`cpu_set_t`** is unknown. Affinity uses QNX runmasks (`ThreadCtl(_NTO_TCTL_RUNMASK, ...)`),
   which is a redesign.
-- **PortPilot:** `optional-flag` and `gnu-alloca-dup` (auto-fix), and `dirent-d-type`
+- **Crosscheck:** `optional-flag` and `gnu-alloca-dup` (auto-fix), and `dirent-d-type`
   (AI-assisted, with this strategy given to the model).
 
 <a id="f-013"></a>
@@ -135,7 +135,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
   `-std=gnu++17` OK, `-std=c++17` fails, `-std=c++17 -D_QNX_SOURCE` OK,
   `-std=c++17 -D_POSIX_C_SOURCE=200809L` OK.
 - **Convention:** 82 of 132 official ports define `_QNX_SOURCE` in common.mk.
-- **PortPilot:** rule `strict-mode-hides-posix`. It adds `-D_QNX_SOURCE` when an undeclared name
+- **Crosscheck:** rule `strict-mode-hides-posix`. It adds `-D_QNX_SOURCE` when an undeclared name
   is one the SDP declares behind an `__EXT_*` gate.
 
 <a id="f-014"></a>
@@ -146,7 +146,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
 - **Fact:** QNX's `sockaddr_in` has `sin_len` (also `sin6_len`, `sa_len`, `sun_len`), and
   `getsockname()` fills it. sockpp sets it only `#if defined(__APPLE__) || defined(BSD)`, so
   its own addresses keep 0 there and its `memcmp`-based `operator==` fails.
-- **PortPilot:** rule `bsd-sockaddr-len`. Before the first build it adds
+- **Crosscheck:** rule `bsd-sockaddr-len`. Before the first build it adds
   `|| defined(__QNX__)` to such guards.
 
 <a id="f-015"></a>
@@ -160,7 +160,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
   (want `000fffffffffffff`, one ULP off) and **+inf** for `1.7976931348623157e308`
   (`DBL_MAX`). `0.1`, `1 + 1 ULP`, the smallest subnormal and the smallest normal are exact.
   Linked with the official muslflt port, all 6 values are exact.
-- **PortPilot:** rule `float-format`. A test that fails comparing a double's bytes
+- **Crosscheck:** rule `float-format`. A test that fails comparing a double's bytes
   (`memcmp(..., sizeof(double))`) links muslflt and retests.
 
 <a id="f-016"></a>
@@ -171,7 +171,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
 - **Fact:** `qcc -Vgcc_ntoaarch64le` defines `__CHAR_UNSIGNED__`; `qcc -Vgcc_ntox86_64` does
   not. In C++11 a negative constant in a braced `char` initializer is then an error, not a
   warning. This follows the Arm 64-bit ABI, where plain `char` is unsigned.
-- **PortPilot:** rule `unsigned-char`: add `-Wno-narrowing`. The stored byte is the same; only
+- **Crosscheck:** rule `unsigned-char`: add `-Wno-narrowing`. The stored byte is the same; only
   the diagnostic goes. build-files CI builds every `nto-*` folder, so this breaks a port PR
   that was only built for x86_64.
 
@@ -184,7 +184,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
 - **Fact:** measured with `qcc -Vgcc_ntox86_64` and `q++ -Vgcc_ntox86_64_cxx` (SDP 8.0): `-pipe`
   fails for C and C++ (qcc hands it to `cc1`/`cc1plus`); `--param=ssp-buffer-size=4` fails,
   `--param ssp-buffer-size=4` and `-Wc,--param=ssp-buffer-size=4` work.
-- **PortPilot:** rule `qcc-driver-option`. Where the project's CMake files add the option, drop
+- **Crosscheck:** rule `qcc-driver-option`. Where the project's CMake files add the option, drop
   `-pipe` (a speed hint) and rewrite `--param=X` as `--param X`, which gcc accepts too.
 
 <a id="f-018"></a>
@@ -197,7 +197,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
 - **Fact:** measured on SDP 8.0: `devs/sys/event.h` is io-sock's FreeBSD kernel header (it
   needs `sys/_types.h`, which applications do not have); `libc.so` exports no `kqueue` or
   `kevent`.
-- **PortPilot:** rule `kqueue` (manual: redesign, like epoll); SDP facts mark `devs/`
+- **Crosscheck:** rule `kqueue` (manual: redesign, like epoll); SDP facts mark `devs/`
   headers as driver-kit only; an AI edit is rejected for a new error in any header
   the edited file includes, not only in the file.
 
@@ -209,7 +209,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
   on `CMAKE_CXX_COMPILER_ID` knows GNU, Clang and MSVC.
 - **Fact:** CMake identifies `qcc`/`q++` as `QCC` (SDP 8.0: `CMAKE_CXX_COMPILER_ID=QCC`); the
   compiler underneath is gcc 12 and takes gcc's options.
-- **PortPilot:** rule `qcc-compiler-id`. In the CMake file that stopped, `... STREQUAL "GNU"`
+- **Crosscheck:** rule `qcc-compiler-id`. In the CMake file that stopped, `... STREQUAL "GNU"`
   becomes `MATCHES "^(GNU|QCC)$"` and `CMAKE_COMPILER_IS_GNUCXX` becomes
   `(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID STREQUAL "QCC")`. The rebuild checks it.
   Not fixed: a check inside a dependency the build downloads (libigl's embree).
@@ -219,13 +219,13 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
 
 - **Symptom:** jsoncpp and OpenCC stop with `make: *** [...] Error 127` and
   `/bin/sh: 1: ../../bin/jsoncpp_test: not found`; nanopb with
-  `FileNotFoundError: ... 'protoc'`. Before this rule PortPilot said "build failed without a
+  `FileNotFoundError: ... 'protoc'`. Before this rule Crosscheck said "build failed without a
   parsable error".
 - **Fact:** Error 127 is "command not found". jsoncpp runs its test program after linking
   (`JSONCPP_WITH_POST_BUILD_UNITTEST`, default ON); OpenCC runs its `opencc_dict` tool to
   build dictionaries. Both are QNX programs, which cannot run on the Linux host. nanopb's
   generator calls the host's `protoc`.
-- **PortPilot:** rule `build-runs-target-program`: a test program run during the build gets
+- **Crosscheck:** rule `build-runs-target-program`: a test program run during the build gets
   its option turned off; a tool the project builds and runs is reported (it needs a native
   build first). Rule `host-tool-missing` names the tool and its Ubuntu package.
 
@@ -235,7 +235,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
 - **Symptom:** the library builds, but GSL's tests stop on `-Werror=unused-variable`
   (`span_tests.cpp`), leveldb's bundled gmock does not link, and zydis's example
   `ZydisPerfTest.c` has `#error "Unsupported platform detected"`.
-- **PortPilot:** when every remaining error is in test code (a test file or folder, or a
+- **Crosscheck:** when every remaining error is in test code (a test file or folder, or a
   test framework library), rule `tests-do-not-build` builds the library without its tests and
   the report says why. When every error is in `examples/`, rule `examples-off` sets the
   project's examples option to OFF.
@@ -265,11 +265,11 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
     if that exists, else against `python3.8`. This SDP 8.0 has `python3.13` only.
   - That one target fails (`pyconfig.h: No such file`) out of 2,758, so `make install`
     fails, and each library rebuilt Boost for about 43 minutes.
-  - PortPilot now passes `B2_EXTRA_OPTS=--without-python` when the SDP has neither of
+  - Crosscheck now passes `B2_EXTRA_OPTS=--without-python` when the SDP has neither of
     those versions.
   - It also remembers a dependency port that failed, so the next library does not build it
     again.
-- **Source folders named `build`.** PortPilot copied the source without any folder named
+- **Source folders named `build`.** Crosscheck copied the source without any folder named
   `build` or `out`, to leave out build output.
   - thrift keeps its CMake modules in `build/cmake`, proxygen keeps them in
     `build/fbcode_builder`, and SPTAG's bundled zstd keeps them in `build/cmake`, so
@@ -304,7 +304,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
     `boost_find_component Macro invoked with incorrect arguments`. This is not QNX-specific:
     any Boost >= 1.70 does the same.
   - Rule `find-package-quoted-components` removes the quotes.
-- **PortPilot's own bug: a broken toolchain file.** In the trial after run 2, thrift and
+- **Crosscheck's own bug: a broken toolchain file.** In the trial after run 2, thrift and
   wabt stopped with `CMAKE_MAKE_PROGRAM is not set`. The comment for the two-line
   `sdp-include-is-implicit` setting contained the setting, so its second line ended in
   `: CMake does not know ...`, which is not valid CMake. The comment is now the reason
@@ -318,7 +318,7 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
   `cc: Can't specify -P, -C, -E, -c or -S with -o and have multiple files`.
   - Reproduced: `qcc -Vgcc_ntox86_64 -lm -o a.o -c a.c` fails, and works without `-lm`.
   - Rule `qcc-driver-option` drops `-l...` from the compile flags.
-- **A linker note is not an error.** PortPilot reported SPTAG's failure as
+- **A linker note is not an error.** Crosscheck reported SPTAG's failure as
   `ld: NOTE: This behaviour is deprecated`, which comes with an ordinary warning. `NOTE:`
   lines are now warnings.
 - **`#error unknown compiler`.** wabt's CMake file sets `COMPILER_IS_GNU` from
@@ -336,13 +336,13 @@ Captured with qcc 12.2 (real output in `tests/data/diag/`).
   declared and the function is not. Reproduced in 3 lines: fails with `-std=c++17`, builds
   with `-std=gnu++17` or `-D_QNX_SOURCE`. Rule `strict-mode-hides-posix` now covers it,
   but SPTAG overwrites `CMAKE_CXX_FLAGS`, so the define is lost and it still fails.
-- **Not PortPilot:** `ports/libzmq` in build-files has a README and no build folder
+- **Not Crosscheck:** `ports/libzmq` in build-files has a README and no build folder
   (BehaviorTree.CPP), and libigl's compiler check is in embree, which configure downloads.
 
 <a id="sdp-inventory"></a>
-## SDP inventory (from `portpilot sdp-index`)
+## SDP inventory (from `crosscheck sdp-index`)
 
-PortPilot reads these facts from **your** SDP; it does not ship them.
+Crosscheck reads these facts from **your** SDP; it does not ship them.
 
 - Present: `sys/inotify.h` (link `-lfsnotify`), `sys/auxv.h`, `poll`, `select`.
 - Absent: `sys/epoll.h`, `sys/eventfd.h`, `sys/timerfd.h`, `sys/signalfd.h`, `endian.h`,

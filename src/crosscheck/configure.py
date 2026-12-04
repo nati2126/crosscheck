@@ -1,13 +1,13 @@
 """Predict what CMake's configure step decides when the target is QNX.
 
-PortPilot does not run CMake. It reads the project's CMake files, predicts the result of
+Crosscheck does not run CMake. It reads the project's CMake files, predicts the result of
 every configure check (check_symbol_exists, check_library_exists, ...) from facts in the
 user's QNX SDP, then evaluates if()/set()/option() with three-valued logic
 (True / False / unknown). The result tells the scanners which sources, directories and
 #if-blocks are really compiled on QNX, so dead code (an epoll backend that QNX never
 builds) is not reported as porting work.
 
-Unknown stays unknown: anything PortPilot cannot decide falls back to name heuristics.
+Unknown stays unknown: anything Crosscheck cannot decide falls back to name heuristics.
 """
 
 from __future__ import annotations

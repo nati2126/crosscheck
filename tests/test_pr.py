@@ -1,4 +1,4 @@
-"""portpilot pr: the build-files contribution (port folder, workflow, README row, PR.md)."""
+"""crosscheck pr: the build-files contribution (port folder, workflow, README row, PR.md)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from portpilot.pr import Checkout, PrError, add_readme_row, contribute, gh_repo, pr_body, workflow
+from crosscheck.pr import Checkout, PrError, add_readme_row, contribute, gh_repo, pr_body, workflow
 
 README = """# QNX ports
 | Port | Build |
@@ -116,7 +116,7 @@ def test_contribute_commits_port_workflow_and_row(tmp_path: Path) -> None:
     log = subprocess.run(["git", "-C", str(dest), "log", "--format=%s", "-1"],
                          capture_output=True, text=True).stdout.strip()
     assert log == "Adding sockpp build-files"
-    from portpilot.pr import commit_author
+    from crosscheck.pr import commit_author
 
     assert commit_author(dest) == "Port Author <port@example.org>"
     with pytest.raises(PrError, match="Name <email>"):
@@ -168,7 +168,7 @@ def test_pr_body_reports_other_architectures() -> None:
 
 
 def test_network_failure_is_not_a_build_failure() -> None:
-    from portpilot.port import network_failure
+    from crosscheck.port import network_failure
 
     log = ("CMake Error at catch2-subbuild/catch2-populate-prefix/tmp/"
            "catch2-populate-gitclone.cmake:39 (message):\n  Failed to clone repository: "

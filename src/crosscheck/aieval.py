@@ -1,7 +1,7 @@
 """Measure what the local AI adds: rules vs. AI without QNX facts vs. AI with them, on the
-real compile errors of libraries PortPilot has ported.
+real compile errors of libraries Crosscheck has ported.
 
-For each `portpilot port` output, the library's pristine upstream source is built once more
+For each `crosscheck port` output, the library's pristine upstream source is built once more
 with its final port settings (VERBOSE, keep going), which records the qcc command of every
 file. Each source file with a compile error is one case: its first error. Every condition
 is then judged the way the port loop judges an AI edit: the file is recompiled alone with its

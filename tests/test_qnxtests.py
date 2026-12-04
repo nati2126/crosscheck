@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from portpilot.qnxtests import CTest, generate, parse_results, read_ctest, render, runnable
+from crosscheck.qnxtests import CTest, generate, parse_results, read_ctest, render, runnable
 
 CT = Path(__file__).parent / "data" / "ctest"
 BUILD = {"fmt": Path("/work/fmt/build"), "nng": Path("/work/nng/build")}
@@ -141,7 +141,7 @@ def test_parse_results_from_a_real_run() -> None:
 
 
 def test_count_cases_from_framework_summaries() -> None:
-    from portpilot.qnxtests import count_cases
+    from crosscheck.qnxtests import count_cases
     gtest = ("[==========] 1008 tests from 16 test suites ran. (52 ms total)\n"
              "[  PASSED  ] 1007 tests.\n[  FAILED  ] 1 test, listed below:\n")
     assert count_cases(gtest) == (1007, 1008)
@@ -158,8 +158,8 @@ def test_count_cases_from_framework_summaries() -> None:
 
 
 def test_run_cases_mix_counted_and_plain_programs() -> None:
-    from portpilot.qnxtests import TestResult
-    from portpilot.target import TestRun
+    from crosscheck.qnxtests import TestResult
+    from crosscheck.target import TestRun
     rs = [TestResult("yaml-cpp::test", "FAIL", 1, 0, [1007, 1008]),
           TestResult("plain", "PASS", 0, 0)]
     tr = TestRun("h", False, 1, 1, 0, 2, 1.0, rs)
@@ -169,7 +169,7 @@ def test_run_cases_mix_counted_and_plain_programs() -> None:
 
 def test_stage_libs_includes_dependency_libraries(tmp_path: Path) -> None:
     """spdlog/sockpp tests need libCatch2Main.so from the Catch2 port in the stage."""
-    from portpilot.target import stage_libs
+    from crosscheck.target import stage_libs
     tests = tmp_path / "stage" / "x86_64" / "usr" / "local" / "bin" / "sockpp_tests"
     tests.mkdir(parents=True)
     (tests / "libsockpp.so.1").write_text("x")
@@ -182,7 +182,7 @@ def test_stage_libs_includes_dependency_libraries(tmp_path: Path) -> None:
 
 
 def test_boot_problem_bridge_without_dhcp(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from portpilot import target
+    from crosscheck import target
     (tmp_path / "output").mkdir()
     (tmp_path / "output" / "qemu.out").write_text("---> Starting sshd\nStartup complete\n")
     monkeypatch.setattr(target, "_bridge_without_dhcp", lambda: True)
@@ -192,7 +192,7 @@ def test_boot_problem_bridge_without_dhcp(tmp_path: Path, monkeypatch) -> None: 
 
 
 def test_point_localhost_rewrites_only_test_arguments() -> None:
-    from portpilot.qnxtests import point_localhost
+    from crosscheck.qnxtests import point_localhost
 
     ts = [CTest("t1", "/b/test1", ["--connection", "tcp://localhost:1883"]),
           CTest("t2", "/b/test2", ["ws://127.0.0.1:1883", "--name", "localhost.example"]),
@@ -205,7 +205,7 @@ def test_point_localhost_rewrites_only_test_arguments() -> None:
 
 
 def test_host_address_is_the_route_source() -> None:
-    from portpilot.target import host_address
+    from crosscheck.target import host_address
 
     assert host_address("127.0.0.1") == "127.0.0.1"
 
@@ -246,7 +246,7 @@ class _FakeTarget:
 
 
 def test_service_runs_in_its_own_session_and_stops(tmp_path: Path) -> None:
-    from portpilot.target import parse_service, start_service, stop_service
+    from crosscheck.target import parse_service, start_service, stop_service
 
     (tmp_path / "mosquitto").mkdir()
     svc = parse_service(f"{tmp_path / 'mosquitto'}=sbin/mosquitto -c etc/test.conf")
@@ -264,7 +264,7 @@ def test_service_runs_in_its_own_session_and_stops(tmp_path: Path) -> None:
 
 
 def test_service_that_exits_is_reported_with_its_log(tmp_path: Path) -> None:
-    from portpilot.target import TargetError, parse_service, start_service
+    from crosscheck.target import TargetError, parse_service, start_service
 
     (tmp_path / "broker").mkdir()
     with pytest.raises(TargetError, match="Unable to open config file"):
@@ -291,7 +291,7 @@ def test_unregistered_test_program(tmp_path: Path) -> None:
 
 
 def test_count_cunit_cases() -> None:
-    from portpilot.qnxtests import count_cases
+    from crosscheck.qnxtests import count_cases
     out = ("Run Summary:    Type  Total    Ran Passed Failed Inactive\n"
            "              suites     12     12    n/a      0        0\n"
            "               tests    150    148    146      2        0\n"

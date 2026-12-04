@@ -92,13 +92,13 @@ def to_markdown(result: ScanResult, kb: KnowledgeBase, top: int = 3) -> str:
     rows = build_rows(result, kb)
     s = summary(rows)
     out = [
-        f"# PortPilot scan: `{result.root}`",
+        f"# Crosscheck scan: `{result.root}`",
         "",
         f"- Build system: **{result.build_system}**"
-        + ("" if result.build_system == "cmake" else " (PortPilot MVP supports CMake)"),
+        + ("" if result.build_system == "cmake" else " (Crosscheck MVP supports CMake)"),
         f"- Files scanned: {result.files_scanned}; SDP index: "
         + ("yes (facts checked against your QNX SDP)" if result.sdp_index_used else
-           "no (run `portpilot sdp-index` for exact availability)"),
+           "no (run `crosscheck sdp-index` for exact availability)"),
         f"- Needs work: **{s.get('blocker', 0)} blocker**, {s.get('fix', 0)} fix, "
         f"{s.get('warn', 0)} warn, {s.get('info', 0)} info "
         f"({s.get('auto_fixable', 0)} auto-fixable by rule); "
@@ -160,7 +160,7 @@ def to_markdown(result: ScanResult, kb: KnowledgeBase, top: int = 3) -> str:
             v = {True: "ON", False: "**OFF**", None: "?"}[c["value"]]
             out.append(f"| `{c['var']}` | `{c['check']}` | {v} | {c['reason']} |")
         out.append("")
-    out.append(f"_Scanned in {result.elapsed_s:.2f}s by PortPilot._")
+    out.append(f"_Scanned in {result.elapsed_s:.2f}s by Crosscheck._")
     return "\n".join(out) + "\n"
 
 

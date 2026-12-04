@@ -2,9 +2,9 @@
 import subprocess
 from pathlib import Path
 
-from portpilot.port import _results, fetch, result_line
-from portpilot.pr import pr_body
-from portpilot.scaffold import PortSpec, render_readme
+from crosscheck.port import _results, fetch, result_line
+from crosscheck.pr import pr_body
+from crosscheck.scaffold import PortSpec, render_readme
 
 
 def test_tested_only_when_tests_ran() -> None:

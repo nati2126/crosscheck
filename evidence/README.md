@@ -1,9 +1,9 @@
 # Evidence: real runs on QNX 8.0
 
-Outputs of `portpilot port <github url>` runs, unedited apart from replacing the host home
+Outputs of `crosscheck port <github url>` runs, unedited apart from replacing the host home
 directory with `~`. `collect.sh` copied them; rerun it to refresh.
 
-- `results.md`: the summary table (`portpilot results`).
+- `results.md`: the summary table (`crosscheck results`).
 - `qnx-target.txt`: `uname -a` and `pidin info` from the QEMU target (QNX 8.0.0, x86_64).
 - `<library>/port/`: the generated port in the qnx-ports/build-files layout (`common.mk`,
   `nto-x86_64-o/Makefile`, `qnx.nto.toolchain.cmake`, `patches/qnx.patch`, `qnxtests.sh`).
@@ -30,7 +30,7 @@ Known failures, and why:
     `check_client_subscriptions` sees a connection closed with error 261.
 - paho.mqtt.c (103/103): the client runs on QNX; paho's own test broker (paho.mqtt.testing)
   and test proxy (`test/mqttsas.py`) run on the host, as in paho's CI
-  (`portpilot test --localhost 192.168.122.1`). Earlier runs:
+  (`crosscheck test --localhost 192.168.122.1`). Earlier runs:
   - 95/103: the 8 `serverURIs` tests first try the host name `rubbish`, and the VM network's
     DNS forwarded plain names to the WSL/Windows resolver, which took 30 s to say "not
     found", as long as the tests wait. Fixed in the test network (libvirt

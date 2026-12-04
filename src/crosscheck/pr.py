@@ -200,7 +200,7 @@ def pr_body(name: str, spec: dict[str, Any], run: dict[str, Any], skipped: int =
               "`qnx.nto.toolchain.cmake`, `README.md`",
               f"- [x] `.github/workflows/{name}.yml` (runs when the PR title names `{name}`)",
               "- [x] Row in the README port table", "",
-              "Generated with [PortPilot](https://github.com/nati2126/portpilot) and checked by "
+              "Generated with [Crosscheck](https://github.com/nati2126/crosscheck) and checked by "
               "hand.", ""]
     return "\n".join(lines)
 
@@ -223,11 +223,11 @@ def commit_author(repo: Path) -> str:
 
 def contribute(out: Path, build_files: Path, dest: Path | None = None,
                author: str = "", check_archs: bool = True) -> Path:
-    """Write the contribution for the port in `out` (a `portpilot port` output directory)
+    """Write the contribution for the port in `out` (a `crosscheck port` output directory)
     into a fresh local clone of `build-files` at dest (default out/pr/build-files), commit it
     on branch add-<name>, and write out/pr/PR.md. Returns the clone."""
     if not (out / "spec.json").is_file() or not (out / "run.json").is_file():
-        raise PrError(f"{out} is not a `portpilot port` output directory (no spec.json/run.json)")
+        raise PrError(f"{out} is not a `crosscheck port` output directory (no spec.json/run.json)")
     spec = json.loads((out / "spec.json").read_text(encoding="utf-8"))
     run = json.loads((out / "run.json").read_text(encoding="utf-8"))
     name = spec["name"]

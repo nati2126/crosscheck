@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-UA = {"User-Agent": "portpilot-atlas", "Accept": "application/vnd.github+json"}
+UA = {"User-Agent": "crosscheck-atlas", "Accept": "application/vnd.github+json"}
 
 # Keywords that mark libraries in markets QNX serves (topics or description).
 MARKETS = {
@@ -114,7 +114,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--min-stars", type=int, default=800)
     ap.add_argument("--pages", type=int, default=10)
-    ap.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "portpilot" / "gh")
+    ap.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "crosscheck" / "gh")
     a = ap.parse_args()
     ported = {ln.strip().lower() for ln in a.ported.read_text().splitlines() if ln.strip()}
     repos: dict[str, dict[str, object]] = {}

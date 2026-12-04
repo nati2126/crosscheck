@@ -1,7 +1,7 @@
 # It compiled. It was still wrong.
 
 Each row: with the other fixes, the library's QNX 8.0 build finishes, and its own tests, or
-its configure results, show that it is wrong. PortPilot has a rule for each.
+its configure results, show that it is wrong. Crosscheck has a rule for each.
 
 | Library | Without the rule | With the rule | QNX fact | Rule |
 |---|---|---|---|---|

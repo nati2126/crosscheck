@@ -1,4 +1,4 @@
-"""`portpilot port`: scan -> scaffold -> build -> fix -> rebuild, until it builds or we're stuck.
+"""`crosscheck port`: scan -> scaffold -> build -> fix -> rebuild, until it builds or we're stuck.
 
 Layout of the output directory:
     <out>/<name>/          the port folder (build-files/ports/<name>), ready to submit
@@ -133,7 +133,7 @@ def working_copy(tree: Path, dest: Path) -> Path:
     shutil.copytree(tree, dest, ignore=_SKIP, symlinks=True)
     _git(["init", "-q"], dest)
     _git(["add", "-A"], dest)
-    _git(["-c", "user.name=portpilot", "-c", "user.email=portpilot@localhost", "commit", "-q",
+    _git(["-c", "user.name=crosscheck", "-c", "user.email=crosscheck@localhost", "commit", "-q",
           "--no-gpg-sign", "-m", "upstream"], dest)
     return dest
 
@@ -251,7 +251,7 @@ def result_line(tt: dict[str, Any], skipped: int = 0) -> str:
 
 def refresh_port(out: Path) -> Path:
     """Re-render the port folder with the current templates (keeping its patch, runner and
-    recorded result), so a contribution never ships files from an older PortPilot."""
+    recorded result), so a contribution never ships files from an older Crosscheck."""
     run = json.loads((out / "run.json").read_text(encoding="utf-8"))
     port_dir = rerender(out, load_spec(out / "spec.json"))
     if run.get("target_tests"):
@@ -543,7 +543,7 @@ def verify_archs(out: Path, *, tested: str = "x86_64", jobs: int = 8, max_attemp
             changed = True
             rerender(out, spec)
         if res["ok"] is None:  # says nothing about the port: leave it as it is
-            say(f"      {arch}: {res['reason']}; rerun `portpilot pr` with network access")
+            say(f"      {arch}: {res['reason']}; rerun `crosscheck pr` with network access")
         elif not res["ok"]:
             say(f"      {arch}: does not build ({res.get('reason', '')[:100]}); "
                 "marked Makefile.dnm")

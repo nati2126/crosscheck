@@ -1,6 +1,6 @@
 # spdlog for QNX
 
-[spdlog](https://github.com/gabime/spdlog) built for QNX 8.0. Port generated and verified by PortPilot.
+[spdlog](https://github.com/gabime/spdlog) built for QNX 8.0. Port generated and verified by Crosscheck.
 
 | | |
 |---|---|

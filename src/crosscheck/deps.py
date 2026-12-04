@@ -3,7 +3,7 @@ provides (e.g. Catch2 for a library's tests).
 
 An official port is built exactly as its README says: its source is cloned next to
 build-files (the workspace layout every port's common.mk expects), then
-`make -C build-files/ports/<Name>/nto-<cpu>-o install` installs it into PortPilot's stage,
+`make -C build-files/ports/<Name>/nto-<cpu>-o install` installs it into Crosscheck's stage,
 where the library's own CMake configure finds it.
 """
 
@@ -28,7 +28,7 @@ _MUSLFLT_DIR = {"x86_64": "nto-x86_64", "aarch64": "nto-aarch64"}
 
 
 def find_build_files(explicit: str | None = None) -> Path | None:
-    for c in (explicit, os.environ.get("PORTPILOT_BUILD_FILES"), "~/qnx-work/build-files",
+    for c in (explicit, os.environ.get("CROSSCHECK_BUILD_FILES"), "~/qnx-work/build-files",
               "~/build-files"):
         if c and (Path(c).expanduser() / "ports").is_dir():
             return Path(c).expanduser()
@@ -181,7 +181,7 @@ def _git(*args: str, cwd: Path | None = None, timeout: float = 1800) -> tuple[in
 
 def prepare_source(setup: Setup, dest: Path, build_files: Path) -> str:
     """Clone and prepare a port's source as its README does. "" on success, else why."""
-    if (dest / ".portpilot-prepared").is_file():
+    if (dest / ".crosscheck-prepared").is_file():
         return ""
     if dest.exists():
         shutil.rmtree(dest)
@@ -208,7 +208,7 @@ def prepare_source(setup: Setup, dest: Path, build_files: Path) -> str:
         rc, err = _git("apply", str(build_files / rel), cwd=dest / sub)
         if rc != 0:
             return f"the README's patch {rel} does not apply: {err[:200]}"
-    (dest / ".portpilot-prepared").write_text(f"{setup.url} {ref}\n")
+    (dest / ".crosscheck-prepared").write_text(f"{setup.url} {ref}\n")
     return ""
 
 
@@ -285,7 +285,7 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
     work = build_files.parent
     if setup.special:  # the README checks out a tag, fetches submodules or applies patches
         tag = re.sub(r"[^\w.-]", "_", setup.ref or setup.branch or "HEAD")
-        src = work / ".portpilot-src" / f"{port}@{tag}"
+        src = work / ".crosscheck-src" / f"{port}@{tag}"
         if why := prepare_source(setup, src, build_files):
             return port, why
     else:
@@ -302,14 +302,14 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
     extra = port_make_args(port, env)
     key = f"{port}-{arch}-{head if rc_bf == 0 else 'nogit'}" + ("-" + _short_hash(extra)
                                                                  if extra else "")
-    cache = work / ".portpilot-deps" / key
+    cache = work / ".crosscheck-deps" / key
     log.parent.mkdir(parents=True, exist_ok=True)
     if (cache / "failed").is_file():  # boost takes 40 minutes to fail again
         return port, (cache / "failed").read_text().strip() + " (failed before: delete " \
             f"{cache} to retry)"
     if (cache / "ok").is_file():
         _copy_tree(cache / "stage", stage)
-        log.write_text(f"portpilot: {port} was built before; copied {cache / 'stage'} into the "
+        log.write_text(f"crosscheck: {port} was built before; copied {cache / 'stage'} into the "
                        "stage\n")
         if header:
             stage_headers(header, stage, [src, pdir / cpu])
@@ -343,15 +343,15 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
             if touched:  # never leave the user's build-files checkout damaged
                 subprocess.run(["git", "-C", str(build_files), "checkout", "--", *touched],
                                capture_output=True, check=False)
-                fh.write(f"\nportpilot: the {port} build changed {len(touched)} tracked "
+                fh.write(f"\ncrosscheck: the {port} build changed {len(touched)} tracked "
                          "build-files file(s); restored them from git\n")
             if sdp_before and qt is not None:  # never leave files in the user's SDP
                 moved, over = relocate_sdp_writes(qt, stage, sdp_before, t0)
                 if moved:
-                    fh.write(f"\nportpilot: the {port} port installed {len(moved)} file(s) "
+                    fh.write(f"\ncrosscheck: the {port} port installed {len(moved)} file(s) "
                              "into $QNX_TARGET, not the stage; moved them to the stage\n")
                 if over:
-                    fh.write(f"\nportpilot: WARNING the {port} build changed {len(over)} "
+                    fh.write(f"\ncrosscheck: WARNING the {port} build changed {len(over)} "
                              "existing file(s) in $QNX_TARGET: " + ", ".join(over[:20]) + "\n")
     if rc != 0:
         why = f"building the official {port} port failed (rc={rc}); see {log}"
@@ -363,7 +363,7 @@ def ensure_port(package: str, stage: Path, env: dict[str, str], log: Path,
     stage = final_stage
     if header and (got := stage_headers(header, stage, [src, pdir / cpu])):
         with open(log, "a") as fh:
-            fh.write(f"\nportpilot: the {port} port installs no <{header}>; copied "
+            fh.write(f"\ncrosscheck: the {port} port installs no <{header}>; copied "
                      f"{len(got)} header(s) from its source and build folders to the stage\n")
     return port, ""
 

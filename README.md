@@ -1,15 +1,18 @@
-# PortPilot
+# Crosscheck
 
-[![CI](https://github.com/nati2126/portpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/nati2126/portpilot/actions/workflows/ci.yml)
+[![CI](https://github.com/nati2126/crosscheck/actions/workflows/ci.yml/badge.svg)](https://github.com/nati2126/crosscheck/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Port Linux C/C++ libraries to QNX 8.0, and find what compiles but is still wrong there.
 
 > Status: works end to end on real libraries: scan, generate the port, build with qcc,
 > fix, test on a QNX 8.0 target, report.
+>
+> Crosscheck was called PortPilot until Dec 4, 2026. It was renamed because an unrelated
+> project has that name. Older logs and our qnx-ports PRs use the old name.
 
 ```sh
-portpilot port https://github.com/<owner>/<lib> -o out/ --vm ~/qnx-work/vm-x86_64 [--ai]
+crosscheck port https://github.com/<owner>/<lib> -o out/ --vm ~/qnx-work/vm-x86_64 [--ai]
 ```
 
 That one command:
@@ -29,7 +32,7 @@ That one command:
 
 ## It compiled. It was still wrong.
 
-A finished build does not mean a library works on QNX. With PortPilot's other fixes (nng: by
+A finished build does not mean a library works on QNX. With Crosscheck's other fixes (nng: by
 hand), these four build for QNX 8.0. Without one more rule, they are wrong:
 
 | Library | Without the rule | With it | The QNX fact |
@@ -42,7 +45,7 @@ hand), these four build for QNX 8.0. Without one more rule, they are wrong:
 Test output or CMake results for both sides, and sockpp's build log:
 [`evidence/silent-failures/`](evidence/silent-failures/).
 
-## What `portpilot scan` tells you
+## What `crosscheck scan` tells you
 
 Point it at a CMake project. You get a dependency matrix in the format of the
 [QNX porting guide](https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/porting_Dependency_mapping.html):
@@ -54,7 +57,7 @@ Point it at a CMake project. You get a dependency matrix in the format of the
 - **What to ignore:** code QNX never compiles (Windows paths, an epoll backend that the build
   doesn't select on QNX), so it isn't reported as work.
 
-To work this out, PortPilot predicts the CMake configure step for QNX from your own SDP:
+To work this out, Crosscheck predicts the CMake configure step for QNX from your own SDP:
 which checks pass, which `if()` branches run, and which `#if` blocks are compiled. On nng
 the prediction matches the real QNX `CMakeCache.txt` for 42 of 44 checks, with 0 wrong.
 
@@ -65,33 +68,33 @@ New to QNX ports? The [codelab](docs/codelab.md) walks through porting sockpp an
 Linux or WSL, Python 3.11+, QNX SDP 8.0 installed.
 
 ```sh
-git clone https://github.com/nati2126/portpilot && cd portpilot
+git clone https://github.com/nati2126/crosscheck && cd crosscheck
 git clone https://github.com/qnx-ports/build-files ~/qnx-work/build-files  # official ports, for dependencies
-python3 -m venv ~/venvs/portpilot
-~/venvs/portpilot/bin/pip install -e .
+python3 -m venv ~/venvs/crosscheck
+~/venvs/crosscheck/bin/pip install -e .
 source ~/qnx800/qnxsdp-env.sh
 
-portpilot doctor                       # what's ready, what's missing, and how to fix it
-portpilot sdp-index                    # once: index your SDP (stays on your machine)
-portpilot port <github url> -o out/    # scan + port + build; add --vm DIR or --ip IP to test
-portpilot test out/ --ip <target-ip>   # (re)run the tests on a QNX target
+crosscheck doctor                       # what's ready, what's missing, and how to fix it
+crosscheck sdp-index                    # once: index your SDP (stays on your machine)
+crosscheck port <github url> -o out/    # scan + port + build; add --vm DIR or --ip IP to test
+crosscheck test out/ --ip <target-ip>   # (re)run the tests on a QNX target
 ```
 
 Other commands:
-- `portpilot scan PATH -o out/`: only the dependency matrix (`matrix.md`, `matrix.json`).
+- `crosscheck scan PATH -o out/`: only the dependency matrix (`matrix.md`, `matrix.json`).
   `-D VAR=VALUE` sets a CMake value the port passes.
-- `portpilot report out/`: regenerate `report.html`.
-- `portpilot atlas scan candidates.json -o atlas/`: scan many libraries (from
-  `atlas/candidates.py`) and rank what blocks them on QNX. `portpilot atlas report atlas/`
+- `crosscheck report out/`: regenerate `report.html`.
+- `crosscheck atlas scan candidates.json -o atlas/`: scan many libraries (from
+  `atlas/candidates.py`) and rank what blocks them on QNX. `crosscheck atlas report atlas/`
   prints the summary.
-- `portpilot diagnose build.log`: parse a QNX build log and list the rule fixes.
-- `portpilot qnxtests BUILD_DIR`: write a target test runner from a CMake build tree.
-- `portpilot pr out/ --author 'Name <email>'`: turn a tested port into a
+- `crosscheck diagnose build.log`: parse a QNX build log and list the rule fixes.
+- `crosscheck qnxtests BUILD_DIR`: write a target test runner from a CMake build tree.
+- `crosscheck pr out/ --author 'Name <email>'`: turn a tested port into a
   [build-files](https://github.com/qnx-ports/build-files) contribution, the way that repo's
   own port PRs look: `ports/<name>/`, `.github/workflows/<name>.yml` and a README row,
   committed on a branch of a local clone, plus `PR.md` with the QNX test results. It never
   pushes.
-- `portpilot results DIR...`: one table over many port runs, from their `run.json`.
+- `crosscheck results DIR...`: one table over many port runs, from their `run.json`.
 - `--no-sdp`: work without an SDP index (less exact).
 
 Tests that need a service: `--service DIR='CMD'` copies DIR to the target and runs CMD
@@ -101,7 +104,7 @@ there during the tests (e.g. mosquitto, built from its official QNX port).
 
 ## Results on QNX 8.0
 
-12 C/C++ libraries, each ported from its latest GitHub release by `portpilot port <url>` with rules only (no AI), on QNX SDP 8.0, x86_64 QEMU target. When checked on Nov 5, 2026, ten of them had no port in qnx-ports or on repo.oss.qnx.com; zlib-ng and hiredis are packaged by QNX. Since then, [build-files#340](https://github.com/qnx-ports/build-files/pull/340) has proposed an open62541 port.
+12 C/C++ libraries, each ported from its latest GitHub release by `crosscheck port <url>` with rules only (no AI), on QNX SDP 8.0, x86_64 QEMU target. When checked on Nov 5, 2026, ten of them had no port in qnx-ports or on repo.oss.qnx.com; zlib-ng and hiredis are packaged by QNX. Since then, [build-files#340](https://github.com/qnx-ports/build-files/pull/340) has proposed an open62541 port.
 
 12/12 libraries built for QNX 8.0 from their upstream release; 7 tested on a QNX 8.0 QEMU target.
 
@@ -120,7 +123,7 @@ there during the tests (e.g. mosquitto, built from its official QNX port).
 | yaml-cpp | `yaml-cpp-0.9.0` | yes | 1 | 1 (0) | 0 | 1008/1008 cases (1/1 programs) | 4.1 min |
 | zlib-ng | `2.3.3` | yes | 1 | 0 (0) | 0 | 2/2 programs, 67 skipped | 0.5 min |
 
-Fixes count every change PortPilot applied (rules, dependency ports, AI); patch lines are the source lines in `patches/qnx.patch`. Skipped: CTest tests the target runner leaves out, listed with the reason in `qnxtests.sh`. Generated by `portpilot results` from each run's `run.json`.
+Fixes count every change Crosscheck applied (rules, dependency ports, AI); patch lines are the source lines in `patches/qnx.patch`. Skipped: CTest tests the target runner leaves out, listed with the reason in `qnxtests.sh`. Generated by `crosscheck results` from each run's `run.json`.
 
 The outputs behind these numbers, including the QNX test logs and known failures, are in [`evidence/`](evidence/).
 
@@ -136,14 +139,14 @@ results: [`evidence/scale/`](evidence/scale/).
 
 - CMake projects only; x86_64 is the tested target.
 - Semantic redesigns (epoll, kqueue, `prctl`) are reported for a person, not fixed.
-- A port of a project that overwrites `CMAKE_CXX_FLAGS` loses the flags PortPilot adds.
+- A port of a project that overwrites `CMAKE_CXX_FLAGS` loses the flags Crosscheck adds.
 - The target test runner uses exit codes, not CTest's output patterns
   ([details](evidence/README.md)).
 - Not related to other projects with the same name.
 
 ### What the local AI adds
 
-`portpilot ai-eval` measures it on the compile errors of the libraries above and the benchmark libraries, starting from each port without the compiler flags its rules added. One error per file, 32 in all. A fix counts only if recompiling the file shows the error gone and no new error, including in headers the file includes. Model: `qwen2.5-coder:7b` on Ollama, offline.
+`crosscheck ai-eval` measures it on the compile errors of the libraries above and the benchmark libraries, starting from each port without the compiler flags its rules added. One error per file, 32 in all. A fix counts only if recompiling the file shows the error gone and no new error, including in headers the file includes. Model: `qwen2.5-coder:7b` on Ollama, offline.
 
 | Condition | Errors fixed |
 |---|---|
@@ -167,7 +170,7 @@ Cases, model answers and edits: [`evidence/ai-eval/`](evidence/ai-eval/).
 
 | What | Where |
 |---|---|
-| Rules: Linux feature → QNX fact → fix, each with its source | `src/portpilot/data/kb.toml` |
+| Rules: Linux feature → QNX fact → fix, each with its source | `src/crosscheck/data/kb.toml` |
 | Reads **your** SDP: headers, exported symbols, `qcc` macros | `sdp_index.py`: `build_index`, `predefined_macros` |
 | Predicts CMake's configure on QNX (checks, `if()` branches) | `configure.py`, `scan_cmake.py` |
 | Generates the build-files port: `common.mk`, `nto-<arch>/Makefile`, `qnx.nto.toolchain.cmake` | `scaffold.py`: `render_common_mk`, `render` |
@@ -182,10 +185,10 @@ Cases, model answers and edits: [`evidence/ai-eval/`](evidence/ai-eval/).
 
 ## Where the QNX facts come from
 
-- `src/portpilot/data/kb.toml`: the rules. Every rule cites the QNX docs or a measured fact.
+- `src/crosscheck/data/kb.toml`: the rules. Every rule cites the QNX docs or a measured fact.
 - [`docs/ground-truth.md`](docs/ground-truth.md): what we measured on QNX 8.0 while porting
   fmt and nng by hand. The [`probes/`](probes/) folder has the programs.
-- `portpilot sdp-index`: reads symbols, headers and compiler macros from **your** SDP. No
+- `crosscheck sdp-index`: reads symbols, headers and compiler macros from **your** SDP. No
   SDP files are shipped in this repo.
 
 ## Development

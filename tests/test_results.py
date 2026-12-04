@@ -1,11 +1,11 @@
-"""portpilot results: the table comes only from run.json."""
+"""crosscheck results: the table comes only from run.json."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from portpilot.results import collect, patch_lines, to_markdown
+from crosscheck.results import collect, patch_lines, to_markdown
 
 
 def test_patch_lines() -> None:
@@ -48,7 +48,7 @@ def test_no_tests_built(tmp_path: Path) -> None:
 
 
 def test_text_table(tmp_path: Path) -> None:
-    from portpilot.results import to_text
+    from crosscheck.results import to_text
     _write(tmp_path / "sockpp", name="sockpp", commit="v1.0.0", ok=True, elapsed_s=78,
            patch_stat="2 files changed, 4 insertions(+), 4 deletions(-)",
            target_tests={"passed": 1, "total": 1, "cases": [33, 33]})

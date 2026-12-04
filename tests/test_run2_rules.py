@@ -5,12 +5,12 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from portpilot import deps
-from portpilot import fixes as fx
-from portpilot.diagnostics import parse
-from portpilot.kb import KnowledgeBase
-from portpilot.port import _SKIP
-from portpilot.scaffold import PortSpec
+from crosscheck import deps
+from crosscheck import fixes as fx
+from crosscheck.diagnostics import parse
+from crosscheck.kb import KnowledgeBase
+from crosscheck.port import _SKIP
+from crosscheck.scaffold import PortSpec
 
 SPTAG = """function(CXX_COMPILER_DUMPVERSION _OUTPUT_VERSION)
   exec_program(${CMAKE_CXX_COMPILER}
@@ -118,7 +118,7 @@ def test_march_native_is_dropped(kb: KnowledgeBase, tmp_path: Path) -> None:
 
 
 def test_libcxx_include_order_goes_in_the_toolchain(kb: KnowledgeBase, tmp_path: Path) -> None:
-    from portpilot.scaffold import render
+    from crosscheck.scaffold import render
     log = ("/sdp/usr/include/c++/v1/cstddef:46:5: error: #error <cstddef> tried including "
            "<stddef.h> but didn't find libc++'s <stddef.h> header.\n")
     fixes, unfixed = fx.from_diagnostics(parse(log).errors, kb, None, tmp_path)
@@ -177,7 +177,7 @@ def test_quoted_find_package_components_are_unquoted(kb: KnowledgeBase,
 
 
 def test_scanner_reads_cmake_files_in_a_source_folder_named_build(tmp_path: Path) -> None:
-    from portpilot.scan_cmake import iter_cmake_files
+    from crosscheck.scan_cmake import iter_cmake_files
     (tmp_path / "build" / "cmake").mkdir(parents=True)
     (tmp_path / "build" / "cmake" / "Defaults.cmake").write_text("")
     (tmp_path / "out" / "CMakeFiles").mkdir(parents=True)

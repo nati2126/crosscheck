@@ -1,6 +1,6 @@
 # open62541 for QNX
 
-[open62541](https://github.com/open62541/open62541) built for QNX 8.0. Port generated and verified by PortPilot.
+[open62541](https://github.com/open62541/open62541) built for QNX 8.0. Port generated and verified by Crosscheck.
 
 | | |
 |---|---|

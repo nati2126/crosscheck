@@ -1,4 +1,4 @@
-# Port a C++ library to QNX 8.0 in 30 minutes with PortPilot
+# Port a C++ library to QNX 8.0 in 30 minutes with Crosscheck
 
 You will port [sockpp](https://github.com/fpagliughi/sockpp), a C++ socket library, to QNX
 8.0, then run its own unit tests on a QNX 8.0 target in QEMU: **33 of 33 test cases pass**.
@@ -20,16 +20,16 @@ in QEMU.
 
 ---
 
-## 1. Install PortPilot (5 min)
+## 1. Install Crosscheck (5 min)
 
 ```bash
-git clone https://github.com/nati2126/portpilot portpilot
-python3 -m venv ~/venvs/portpilot
-~/venvs/portpilot/bin/pip install -e portpilot
-export PATH=~/venvs/portpilot/bin:$PATH
+git clone https://github.com/nati2126/crosscheck crosscheck
+python3 -m venv ~/venvs/crosscheck
+~/venvs/crosscheck/bin/pip install -e crosscheck
+export PATH=~/venvs/crosscheck/bin:$PATH
 
 source ~/qnx800/qnxsdp-env.sh             # your SDP install
-portpilot sdp-index                        # once: what your SDP has (stays on your machine)
+crosscheck sdp-index                        # once: what your SDP has (stays on your machine)
 
 # the official ports, used when a library needs a dependency QNX has a port of
 git clone https://github.com/qnx-ports/build-files ~/qnx-work/build-files
@@ -54,7 +54,7 @@ mkdir -p ~/qnx-work/vm-x86_64 && cd ~/qnx-work/vm-x86_64
 mkqnximage --type=qemu --arch=x86_64 --ssh-ident=$HOME/.ssh/qnx_vm_ed25519.pub
 ```
 
-You don't need to boot it yourself: PortPilot starts it when it needs it. To try it by hand,
+You don't need to boot it yourself: Crosscheck starts it when it needs it. To try it by hand,
 run `mkqnximage --run=-h` (headless), `mkqnximage --getip`, and `ssh -i
 ~/.ssh/qnx_vm_ed25519 root@<ip> uname -a`. It prints `QNX ... 8.0.0 ... x86_64`.
 
@@ -62,7 +62,7 @@ run `mkqnximage --run=-h` (headless), `mkqnximage --getip`, and `ssh -i
 
 ```bash
 git clone -b v1.0.0 https://github.com/fpagliughi/sockpp ~/src/sockpp
-portpilot scan ~/src/sockpp -o ~/qnx-work/sockpp-scan
+crosscheck scan ~/src/sockpp -o ~/qnx-work/sockpp-scan
 ```
 
 `matrix.md` is the dependency matrix that the
@@ -80,11 +80,11 @@ It also lists what it ignored and why: `<linux/can.h>` is only used on a Linux-o
 ## 4. Port it: one command (3 min)
 
 ```bash
-portpilot port https://github.com/fpagliughi/sockpp -o ~/qnx-work/sockpp \
+crosscheck port https://github.com/fpagliughi/sockpp -o ~/qnx-work/sockpp \
   --vm ~/qnx-work/vm-x86_64 --known-hosts ~/qnx-work/known_hosts
 ```
 
-PortPilot clones the latest release (`v1.0.0`, the way the official ports pin a tag), fixes
+Crosscheck clones the latest release (`v1.0.0`, the way the official ports pin a tag), fixes
 what it knows before building, then builds with `qcc` until the build passes. The real
 output, shortened:
 
@@ -108,10 +108,10 @@ output, shortened:
       source patch: 2 files changed, 4 insertions(+), 4 deletions(-)
 ```
 
-Each fix names a rule. Each rule in `src/portpilot/data/kb.toml` states the Linux behavior,
+Each fix names a rule. Each rule in `src/crosscheck/data/kb.toml` states the Linux behavior,
 the QNX fact and its source:
 
-- **Catch2:** the SDP doesn't ship it, but qnx-ports has an official port. PortPilot builds
+- **Catch2:** the SDP doesn't ship it, but qnx-ports has an official port. Crosscheck builds
   it from build-files into a staging folder next to the port, exactly as its README says,
   and points CMake at it.
 - **`-lsocket`:** on QNX, `socket()`, `connect()` and friends are in `libsocket`.
@@ -132,7 +132,7 @@ CTest that needs only `/bin/sh` on the target:
 sockpp: 33/33 test cases pass on QNX
 ```
 
-To re-run the tests later: `portpilot test ~/qnx-work/sockpp --vm ~/qnx-work/vm-x86_64`.
+To re-run the tests later: `crosscheck test ~/qnx-work/sockpp --vm ~/qnx-work/vm-x86_64`.
 
 ### Why the `sin_len` fix matters
 
@@ -170,7 +170,7 @@ has build and test instructions and the result.
 ## 7. Contribute it (3 min)
 
 ```bash
-portpilot pr ~/qnx-work/sockpp --author "Your Name <you@example.com>"
+crosscheck pr ~/qnx-work/sockpp --author "Your Name <you@example.com>"
 ```
 
 This writes what a port PR to build-files contains (compare the repo's own PRs, such as
@@ -192,7 +192,7 @@ This is how [qnx-ports/build-files#347](https://github.com/qnx-ports/build-files
   edits are listed in the report. With the default local model your code stays on your
   machine.
 - **Redesigns:** some Linux APIs have no drop-in QNX equivalent, such as `epoll`
-  (QNX: `ionotify`) and `inotify`. PortPilot does not fake those; the matrix marks them
+  (QNX: `ionotify`) and `inotify`. Crosscheck does not fake those; the matrix marks them
   *manual*, with the porting guide's strategy.
 - **Services:** some test suites need a server. `--service DIR='CMD'` runs one on the target
   during the tests, for example mosquitto built from its official QNX port. If the server
@@ -207,19 +207,19 @@ This is how [qnx-ports/build-files#347](https://github.com/qnx-ports/build-files
 - **Tests that look up a bad host name time out:** on WSL, the VM's DNS forwards plain names
   (no dot) to Windows, which takes about 30 s to say "not found". Make libvirt answer them:
   `virsh net-edit default`, add `<dns forwardPlainNames='no'/>`, then restart the network.
-- **A dependency port fails on its second build:** PortPilot runs `make clean` in each
+- **A dependency port fails on its second build:** Crosscheck runs `make clean` in each
   official port before building it into a new stage. If you build one by hand, do the same.
 - **`autoreconf: not found`:** official ports that use autotools (cunit) need
-  `sudo apt install autoconf automake libtool`. `portpilot doctor` checks for it.
+  `sudo apt install autoconf automake libtool`. `crosscheck doctor` checks for it.
 
 ## Recap
 
 You went from a GitHub URL to a tested QNX 8.0 port in about 30 minutes:
 
-1. `portpilot scan`: the porting guide's dependency matrix, checked against your SDP
-2. `portpilot port`: fixes, build-files port, `qcc` build, dependencies from official ports
+1. `crosscheck scan`: the porting guide's dependency matrix, checked against your SDP
+2. `crosscheck port`: fixes, build-files port, `qcc` build, dependencies from official ports
 3. tests on a real QNX 8.0 target: 33/33
-4. `portpilot pr`: a contribution in the shape build-files expects
+4. `crosscheck pr`: a contribution in the shape build-files expects
 
-Try it on the next library you need on QNX. `portpilot atlas` ranks what blocks 300
+Try it on the next library you need on QNX. `crosscheck atlas` ranks what blocks 300
 popular C/C++ libraries on QNX, if you're looking for one.

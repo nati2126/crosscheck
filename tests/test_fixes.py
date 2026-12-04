@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from portpilot import fixes as fx
-from portpilot.diagnostics import parse
-from portpilot.kb import KnowledgeBase
-from portpilot.scaffold import PortSpec
-from portpilot.scan import scan_project
-from portpilot.sdp_index import SdpIndex
+from crosscheck import fixes as fx
+from crosscheck.diagnostics import parse
+from crosscheck.kb import KnowledgeBase
+from crosscheck.scaffold import PortSpec
+from crosscheck.scan import scan_project
+from crosscheck.sdp_index import SdpIndex
 
 DIAG = Path(__file__).parent / "data" / "diag"
 

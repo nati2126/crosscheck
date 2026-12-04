@@ -1,6 +1,6 @@
 # AI eval
 
-`portpilot ai-eval`: rules vs. a local model with and without QNX facts, on real compile errors.
+`crosscheck ai-eval`: rules vs. a local model with and without QNX facts, on real compile errors.
 
 | File | Corpus |
 |---|---|
@@ -18,7 +18,7 @@
 ## Reproduce
 
 ```bash
-portpilot ai-eval <portpilot port output dirs...> -o ~/ai-eval-scratch --no-cflags
+crosscheck ai-eval <crosscheck port output dirs...> -o ~/ai-eval-scratch --no-cflags
 ```
 
 ## Limits

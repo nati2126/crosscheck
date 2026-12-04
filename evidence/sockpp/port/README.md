@@ -1,6 +1,6 @@
 # sockpp for QNX
 
-[sockpp](https://github.com/fpagliughi/sockpp) built for QNX 8.0. Port generated and verified by PortPilot.
+[sockpp](https://github.com/fpagliughi/sockpp) built for QNX 8.0. Port generated and verified by Crosscheck.
 
 | | |
 |---|---|

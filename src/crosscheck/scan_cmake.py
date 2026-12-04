@@ -50,7 +50,7 @@ _LINUX_COND = re.compile(
 )
 _SRC_FILE = re.compile(r"[\w./+-]+\.(c|cc|cpp|cxx|c\+\+)$", re.I)
 _MACRO_NAME = re.compile(r"[A-Za-z_]\w*")
-# commands that assign variables PortPilot does not model: mark the outputs unknown
+# commands that assign variables Crosscheck does not model: mark the outputs unknown
 _OUT_ARGS = {
     "find_library": (0,), "find_path": (0,), "find_program": (0,), "find_file": (0,),
     "get_filename_component": (0,), "get_property": (0,), "get_target_property": (0,),

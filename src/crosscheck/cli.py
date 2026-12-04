@@ -23,7 +23,7 @@ def _cmd_report(a: argparse.Namespace) -> int:
     from .report import write_report
     out = Path(a.output_dir).expanduser().resolve()
     if not (out / "run.json").exists():
-        print(f"error: no run.json in {out} (run `portpilot port` first)", file=sys.stderr)
+        print(f"error: no run.json in {out} (run `crosscheck port` first)", file=sys.stderr)
         return 2
     print(f"wrote {write_report(out)}")
     return 0
@@ -123,7 +123,7 @@ def _cmd_port(a: argparse.Namespace) -> int:
 
     sdp = _load_sdp(a)
     if sdp is None and not a.no_sdp:
-        print("warning: no SDP index; run `portpilot sdp-index` for exact results",
+        print("warning: no SDP index; run `crosscheck sdp-index` for exact results",
               file=sys.stderr)
     provider = None
     if a.ai:
@@ -226,7 +226,7 @@ def _add_target_args(p: argparse.ArgumentParser) -> None:
                    help="tests that connect to localhost (a broker, a database) connect to "
                         "HOST instead; 'host' = this machine as the target sees it")
     p.add_argument("--build-files", help="build-files checkout, for dependency ports "
-                   "(default $PORTPILOT_BUILD_FILES or ~/qnx-work/build-files)")
+                   "(default $CROSSCHECK_BUILD_FILES or ~/qnx-work/build-files)")
     p.add_argument("--no-fix", action="store_true", help="only run the tests once")
     p.add_argument("--ai", action="store_true",
                    help="ask a local model about what no rule fixes (kept only if verified)")
@@ -290,7 +290,7 @@ def _cmd_pr(a: argparse.Namespace) -> int:
     bf = find_build_files(a.build_files)
     if bf is None:
         print("error: no build-files checkout: pass --build-files or set "
-              "PORTPILOT_BUILD_FILES", file=sys.stderr)
+              "CROSSCHECK_BUILD_FILES", file=sys.stderr)
         return 2
     out = Path(a.output_dir).resolve()
     try:
@@ -348,8 +348,8 @@ def _cmd_detect(a: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="portpilot", description="Port Linux C/C++ libraries to QNX.")
-    p.add_argument("--version", action="version", version=f"portpilot {__version__}")
+    p = argparse.ArgumentParser(prog="crosscheck", description="Port Linux C/C++ libraries to QNX.")
+    p.add_argument("--version", action="version", version=f"crosscheck {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     pt = sub.add_parser("port", help="scan, generate the port, build it and fix what breaks")
@@ -369,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
     pt.set_defaults(func=_cmd_port)
 
     ts = sub.add_parser("test", help="run a built port's tests on a QNX target")
-    ts.add_argument("output_dir", help="the -o directory of `portpilot port`")
+    ts.add_argument("output_dir", help="the -o directory of `crosscheck port`")
     ts.add_argument("--arch", default="x86_64")
     _add_target_args(ts)
     ts.set_defaults(func=_cmd_test)
@@ -383,7 +383,7 @@ def main(argv: list[str] | None = None) -> int:
     dr.add_argument("--ai-model")
     dr.set_defaults(func=_cmd_doctor)
 
-    rs = sub.add_parser("results", help="one table over many `portpilot port` outputs")
+    rs = sub.add_parser("results", help="one table over many `crosscheck port` outputs")
     rs.add_argument("dirs", nargs="+", help="output directories, or folders that hold them")
     rs.add_argument("--json", action="store_true", help="print JSON")
     rs.add_argument("--markdown", action="store_true",
@@ -392,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ev = sub.add_parser("ai-eval", help="measure rules vs. local AI (with and without QNX "
                         "facts) on the compile errors of ported libraries")
-    ev.add_argument("dirs", nargs="+", help="`portpilot port` output directories")
+    ev.add_argument("dirs", nargs="+", help="`crosscheck port` output directories")
     ev.add_argument("-o", "--output", required=True, help="eval folder (resumable)")
     ev.add_argument("--max-cases", type=int, default=12, help="per library (default 12)")
     ev.add_argument("--conditions", default="rules,bare,grounded")
@@ -407,9 +407,9 @@ def main(argv: list[str] | None = None) -> int:
 
     pr = sub.add_parser("pr", help="prepare a qnx-ports/build-files contribution for a port "
                         "(local clone + branch + PR.md; never pushes)")
-    pr.add_argument("output_dir", help="the -o directory of `portpilot port`")
+    pr.add_argument("output_dir", help="the -o directory of `crosscheck port`")
     pr.add_argument("--build-files", help="build-files checkout to clone from "
-                    "(default $PORTPILOT_BUILD_FILES or ~/qnx-work/build-files)")
+                    "(default $CROSSCHECK_BUILD_FILES or ~/qnx-work/build-files)")
     pr.add_argument("--dest", help="where to put the clone (default <output_dir>/pr/build-files)")
     pr.add_argument("--author", help="commit author 'Name <email>' (default: your git config "
                     "in that clone; check it, it is public once pushed)")
@@ -437,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("-o", "--output", help="write matrix.md and matrix.json into this directory")
     s.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
     s.add_argument("--print", action="store_true", help="also print Markdown with --output")
-    s.add_argument("--sdp-index", help="SDP index file (default: ~/.cache/portpilot/...)")
+    s.add_argument("--sdp-index", help="SDP index file (default: ~/.cache/crosscheck/...)")
     s.add_argument("--no-sdp", action="store_true", help="ignore any SDP index")
     s.add_argument("--arch", default="x86_64")
     s.add_argument("-D", "--define", action="append", default=[], metavar="VAR=VALUE",

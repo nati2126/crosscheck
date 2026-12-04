@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from portpilot.testfail import classify
+from crosscheck.testfail import classify
 
 # shape of fmt printf-test output on QNX without muslflt (values from the real log)
 HEX = """[ RUN      ] printf_test.float_precision

@@ -23,8 +23,8 @@ from pathlib import Path
 
 from .diagnostics import Diagnostic
 
-DEFAULT_URL = os.environ.get("PORTPILOT_AI_URL", "http://localhost:11434/v1")
-DEFAULT_MODEL = os.environ.get("PORTPILOT_AI_MODEL", "qwen2.5-coder:7b")
+DEFAULT_URL = os.environ.get("CROSSCHECK_AI_URL", "http://localhost:11434/v1")
+DEFAULT_MODEL = os.environ.get("CROSSCHECK_AI_MODEL", "qwen2.5-coder:7b")
 MAX_CHANGED_LINES = 20
 
 SYSTEM = """You fix C/C++ build errors when porting Linux code to QNX 8.0 (qcc, gcc 12).
@@ -73,7 +73,7 @@ class Provider:
                  api_key: str | None = None, timeout: float = 180) -> None:
         self.url = url.rstrip("/")
         self.model = model
-        self.api_key = api_key or os.environ.get("PORTPILOT_AI_KEY", "")
+        self.api_key = api_key or os.environ.get("CROSSCHECK_AI_KEY", "")
         self.timeout = timeout
 
     def _request(self, path: str, body: bytes | None, timeout: float) -> bytes:

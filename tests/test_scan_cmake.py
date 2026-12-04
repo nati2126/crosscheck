@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from portpilot.scan_cmake import _find_wrappers, _split_args, parse_commands
+from crosscheck.scan_cmake import _find_wrappers, _split_args, parse_commands
 
 
 def test_split_args_keeps_empty_quoted_argument() -> None:

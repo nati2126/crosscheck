@@ -147,7 +147,7 @@ _HEAD = [
 def render(tests: list[CTest], port: str, skipped: list[tuple[CTest, str]] | None = None) -> str:
     out = [
         "#!/bin/sh",
-        f"# QNX test runner for {port}: {len(tests)} tests, generated from CTest by PortPilot.",
+        f"# QNX test runner for {port}: {len(tests)} tests, generated from CTest by Crosscheck.",
         "# Run from anywhere: sh qnxtests.sh   (set TIMEOUT_SCALE=3 on QEMU)",
         *_HEAD,
     ]

@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from portpilot.pr import Checkout, workflow
-from portpilot.qnxtests import CTest, render, skipped_tests
-from portpilot.report import write_report
-from portpilot.results import collect, to_markdown
-from portpilot.scaffold import PortSpec, render_readme
+from crosscheck.pr import Checkout, workflow
+from crosscheck.qnxtests import CTest, render, skipped_tests
+from crosscheck.report import write_report
+from crosscheck.results import collect, to_markdown
+from crosscheck.scaffold import PortSpec, render_readme
 
 
 def _run(tmp_path: Path) -> Path:

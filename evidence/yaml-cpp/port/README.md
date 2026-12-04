@@ -1,6 +1,6 @@
 # yaml-cpp for QNX
 
-[yaml-cpp](https://github.com/jbeder/yaml-cpp) built for QNX 8.0. Port generated and verified by PortPilot.
+[yaml-cpp](https://github.com/jbeder/yaml-cpp) built for QNX 8.0. Port generated and verified by Crosscheck.
 
 | | |
 |---|---|

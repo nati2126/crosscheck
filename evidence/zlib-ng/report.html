@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>PortPilot · zlib-ng</title><style>
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Crosscheck · zlib-ng</title><style>
 :root{--bg:#f7f8fa;--card:#fff;--ink:#1b1f24;--mute:#5b6570;--line:#e3e6ea;--accent:#2557d6;
 --ok:#16794a;--okbg:#e5f5ec;--bad:#b42318;--badbg:#fdeceb;--warn:#8a5a00;--warnbg:#fff4dc;
 --ai:#6b3fb8;--aibg:#f1eafc;--code:#f2f4f7;--add:#e6f6ea;--del:#fdecec}
@@ -36,7 +36,7 @@ margin:8px 0}summary{cursor:pointer;font-weight:600}
 footer{margin-top:40px;font-size:13px;color:var(--mute)}
 </style></head><body><main>
 <div class=top><div>
-<div class=mute>PortPilot report · QNX 8.0 · x86_64</div><h1>zlib-ng</h1>
+<div class=mute>Crosscheck report · QNX 8.0 · x86_64</div><h1>zlib-ng</h1>
 <div class=mute><a href="https://github.com/zlib-ng/zlib-ng">https://github.com/zlib-ng/zlib-ng</a> @ <code>2.3.3</code></div></div>
 <span class='pill warn'>Ported · 2/2 tests pass on QNX, 67 skipped</span></div>
 <div class=cards>
@@ -46,7 +46,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 <div class=card><b>2/2</b><span>test programs pass on QNX (192.168.122.202)</span></div>
 </div>
 <div class=flow><span>scan</span><span>scaffold</span><span>build 1: ok</span><span>QNX tests: 2/2</span></div>
-<h2>What PortPilot changed, and why</h2>
+<h2>What Crosscheck changed, and why</h2>
 <p class="mute">No changes were needed.</p>
 <h2>Tests not run on QNX: 67</h2><div class=scroll><table><tr><th>Test</th><th>Why</th></tr>
 <tr><td><code>CVE-2002-0059</code></td><td>runs /usr/bin/cmake, not a test binary from the build</td></tr>
@@ -129,4 +129,4 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 </table></div>
 <h2>Dependency matrix</h2>
 <div class=scroll><table><tr><th>Dependency</th><th>Linux</th><th>QNX 8.0</th><th>Strategy</th><th>Auto-fix</th><th>Status</th></tr><tr><td><b>Linux-only CMake branch</b><br><span class=mute>Build configuration</span></td><td>if(LINUX) / CMAKE_SYSTEM_NAME STREQUAL &quot;Linux&quot;</td><td>QNX takes the else-branch</td><td>Check that the else-branch is right for QNX (POSIX features may be skipped).</td><td>assisted</td><td><span class='pill warn'>needs work</span><br><code>CMakeLists.txt:741</code></td></tr><tr><td><b>CMake check for a feature QNX lacks</b><br><span class=mute>Build configuration</span></td><td>feature detected</td><td>correctly not detected; the project&#x27;s fallback is used</td><td>No action if the project has a fallback; verify the fallback is tested.</td><td>-</td><td><span class='pill '>note</span><br><code>CMakeLists.txt:261</code>, <code>CMakeLists.txt:444</code></td></tr><tr><td><b>glibc-only headers</b><br><span class=mute>C library</span></td><td>features.h, error.h, argp.h, execinfo.h, endian.h, byteswap.h</td><td>not present</td><td>Remove or guard the include; use compiler builtins (__builtin_bswap32, __BYTE_ORDER__) for endian.h/byteswap.h.</td><td>assisted</td><td><span class='pill ok'>guarded</span><br><code>zbuild.h:174</code>, <code>zbuild.h:180</code></td></tr><tr><td><b>system header not in the QNX SDP</b><br><span class=mute>C library</span></td><td>header provided by glibc / the Linux kernel</td><td>not present in the QNX SDP</td><td>Find the QNX header that provides the same declarations, guard the include, or remove it. (Only reported when an SDP index is available.)</td><td>assisted</td><td><span class='pill ok'>guarded</span><br><code>fallback_builtins.h:7</code>, <code>functable.c:10</code></td></tr><tr><td><b>Linux kernel headers</b><br><span class=mute>Kernel</span></td><td>&lt;linux/...&gt;, &lt;asm/...&gt; kernel UAPI headers</td><td>no equivalent</td><td>Kernel-interface code: guard it out for QNX or reimplement with QNX APIs (devctl, resource managers).</td><td>no</td><td><span class='pill ok'>guarded</span><br><code>arch/arm/arm_features.c:7</code>, <code>arch/power/power_features.c:11</code></td></tr><tr><td><b>no libpthread / librt / libdl</b><br><span class=mute>Linking</span></td><td>-lpthread, -lrt, -ldl</td><td>all in libc (-lpthread etc. fail: &#x27;cannot find -lpthread&#x27;)</td><td>Drop pthread/rt/dl from the link line on QNX; use Threads::Threads and ${CMAKE_DL_LIBS}.</td><td>yes</td><td><span class='pill '>test only</span><br><code>test/CMakeLists.txt:248</code></td></tr><tr><td><b>system information</b><br><span class=mute>System info</span></td><td>sysinfo(), get_nprocs(), getloadavg(), getauxval()</td><td>sysconf(_SC_NPROCESSORS_ONLN), SYSPAGE</td><td>Use sysconf() for CPU count; other fields need QNX-specific code or removal.</td><td>assisted</td><td><span class='pill ok'>guarded</span><br><code>arch/arm/arm_features.c:31</code>, <code>arch/arm/arm_features.c:33</code></td></tr><tr><td><b>dependency not in the QNX SDP</b><br><span class=mute>Third-party libraries</span></td><td>library installed from the Linux distribution</td><td>not in the SDP: needs its own QNX port (check qnx-ports and repo.oss.qnx.com)</td><td>Port the dependency first (or disable the optional feature that needs it).</td><td>no</td><td><span class='pill ok'>guarded</span><br><code>zbuild.h:332</code>, <code>test/test_adler32.cc:17</code></td></tr></table></div>
-<footer>Generated 2026-12-03 12:11 by PortPilot 0.1.0. Port folder in the qnx-ports/build-files layout: <code>~/qnx-work/pp-batch-url/zlib-ng/zlib-ng</code>. No AI was asked.</footer></main></body></html>
+<footer>Generated 2026-12-03 12:11 by Crosscheck 0.1.0. Port folder in the qnx-ports/build-files layout: <code>~/qnx-work/pp-batch-url/zlib-ng/zlib-ng</code>. No AI was asked.</footer></main></body></html>

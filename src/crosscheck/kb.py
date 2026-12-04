@@ -129,5 +129,5 @@ def parse(text: str) -> KnowledgeBase:
 
 
 def load() -> KnowledgeBase:
-    text = resources.files("portpilot").joinpath("data/kb.toml").read_text(encoding="utf-8")
+    text = resources.files("crosscheck").joinpath("data/kb.toml").read_text(encoding="utf-8")
     return parse(text)

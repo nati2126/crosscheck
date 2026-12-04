@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from portpilot.kb import KnowledgeBase, parse
+from crosscheck.kb import KnowledgeBase, parse
 
 DOCS = Path(__file__).parent.parent / "docs"
 

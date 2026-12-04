@@ -84,7 +84,7 @@ def mark_optional_headers(root: Path, findings: list[Finding]) -> list[Finding]:
 
 def runtime_guard_findings(root: Path) -> list[Finding]:
     """Code that compiles on QNX but behaves wrongly there: sockaddr length fields set only
-    `#if` BSD/Apple (rule bsd-sockaddr-len). The same check `portpilot port` fixes."""
+    `#if` BSD/Apple (rule bsd-sockaddr-len). The same check `crosscheck port` fixes."""
     from .fixes import bsd_sockaddr_len_fixes
 
     return [Finding("bsd-sockaddr-len", "sin_len", "guard", f.path, f.line, area_of(f.path),

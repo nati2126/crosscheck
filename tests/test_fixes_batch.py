@@ -5,11 +5,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from portpilot import fixes as fx
-from portpilot.deps import official_port, port_source
-from portpilot.diagnostics import parse
-from portpilot.kb import KnowledgeBase
-from portpilot.scaffold import PortSpec
+from crosscheck import fixes as fx
+from crosscheck.deps import official_port, port_source
+from crosscheck.diagnostics import parse
+from crosscheck.kb import KnowledgeBase
+from crosscheck.scaffold import PortSpec
 
 
 def test_pthread_and_dl_in_a_link_list_variable(kb: KnowledgeBase, tmp_path: Path) -> None:
@@ -139,7 +139,7 @@ def test_expected_before_an_undefined_type_macro() -> None:
 def test_internal_header_is_reported_as_its_public_header(tmp_path: Path) -> None:
     """sockaddr_in6 is in <netinet6/in6.h>, which QNX's <netinet/in.h> includes only when
     __EXT_POSIX1_200112; devs/ copies of public headers are not candidates."""
-    from portpilot.facts import declaring_headers
+    from crosscheck.facts import declaring_headers
     inc = _inc(tmp_path, {
         "netinet6/in6.h": '#ifndef __KAME_NETINET_IN_H_INCLUDED_\n#error "do not include '
                           'netinet6/in6.h directly, include netinet/in.h.  see RFC2553"\n'
@@ -204,7 +204,7 @@ def test_qnx_header_in_every_caller_then_qnx_source(kb: KnowledgeBase, tmp_path:
 def test_latest_release_tag(tmp_path: Path) -> None:
     import subprocess
 
-    from portpilot.port import latest_release_tag
+    from crosscheck.port import latest_release_tag
     repo = tmp_path / "r"
     repo.mkdir()
 
@@ -220,14 +220,14 @@ def test_latest_release_tag(tmp_path: Path) -> None:
     assert latest_release_tag(str(repo)) == "1.10.2"
     import pytest
 
-    from portpilot.build import BuildError
+    from crosscheck.build import BuildError
     with pytest.raises(BuildError):  # never "no tags" (= silently port master)
         latest_release_tag(str(tmp_path / "missing"))
 
 
 def test_dependency_port_cannot_damage_build_files(tmp_path: Path) -> None:
     """The official cunit port's hook defaults its source to ../../.. (the build-files root)
-    and runs `rm -f */Makefile ...` there. PortPilot passes QNX_PROJECT_ROOT and restores
+    and runs `rm -f */Makefile ...` there. Crosscheck passes QNX_PROJECT_ROOT and restores
     any tracked build-files file a dependency build changes anyway."""
     import os
     import shutil
@@ -235,7 +235,7 @@ def test_dependency_port_cannot_damage_build_files(tmp_path: Path) -> None:
 
     import pytest
 
-    from portpilot.deps import ensure_port
+    from crosscheck.deps import ensure_port
     if not shutil.which("make") or not shutil.which("git"):
         pytest.skip("needs make and git")
     bf = tmp_path / "build-files"
@@ -279,7 +279,7 @@ def test_header_goes_after_an_include_that_is_active_at_the_use(
 
 def test_bundled_test_framework_build_failure() -> None:
     """civetweb downloads Check for its tests (ExternalProject); that copy fails on QNX."""
-    from portpilot.port import _bundled_test_framework
+    from crosscheck.port import _bundled_test_framework
     log = ("CMake Error at /b/third_party/src/check-unit-test-framework-stamp/"
            "check-unit-test-framework-build-Release.cmake:49 (message):\n"
            "  Command failed: 2\n\n")
@@ -315,7 +315,7 @@ def test_libc_only_skips_branches_qnx_never_takes(kb: KnowledgeBase, tmp_path: P
 
 def test_test_framework_header_without_find_package() -> None:
     """libcoap v4.3.5: tests/testdriver.c includes <CUnit/CUnit.h>; CMake never asks."""
-    from portpilot.port import _bundled_test_framework
+    from crosscheck.port import _bundled_test_framework
     d = parse("/w/tests/testdriver.c:13:10: fatal error: CUnit/CUnit.h: No such file or "
               "directory\n").errors[0]
     assert _bundled_test_framework(d) == "CUnit"
@@ -348,7 +348,7 @@ def test_catch2_discovery_on_the_host(kb: KnowledgeBase, tmp_path: Path) -> None
 
 
 def test_pre_test_discovery_runs_the_whole_program(tmp_path: Path) -> None:
-    from portpilot.qnxtests import read_ctest
+    from crosscheck.qnxtests import read_ctest
     b = tmp_path / "build" / "tests" / "unit"
     b.mkdir(parents=True)
     inner = b / "unit_tests-b12d07c_include.cmake"
@@ -374,7 +374,7 @@ def test_optional_absent_library(kb: KnowledgeBase, tmp_path: Path) -> None:
 
 
 def test_bsd_sockaddr_len_guard_gets_qnx(tmp_path: Path) -> None:
-    from portpilot.fixes import apply_source, bsd_sockaddr_len_fixes
+    from crosscheck.fixes import apply_source, bsd_sockaddr_len_fixes
 
     src = tmp_path / "src"
     src.mkdir()
@@ -412,7 +412,7 @@ def test_bsd_sockaddr_len_guard_gets_qnx(tmp_path: Path) -> None:
 def test_install_into_the_sdp_is_moved_to_the_stage(tmp_path: Path) -> None:
     import time
 
-    from portpilot.deps import _tree, relocate_sdp_writes
+    from crosscheck.deps import _tree, relocate_sdp_writes
 
     qt, stage = tmp_path / "qnx", tmp_path / "stage"
     (qt / "x86_64" / "usr" / "lib").mkdir(parents=True)
@@ -449,7 +449,7 @@ def test_negative_char_constant_on_aarch64(kb: KnowledgeBase, tmp_path: Path) ->
 
 
 def test_dependency_port_build_folder_names(tmp_path: Path) -> None:
-    from portpilot.deps import cpu_dir
+    from crosscheck.deps import cpu_dir
 
     (tmp_path / "Catch2" / "nto-x86_64-o").mkdir(parents=True)
     (tmp_path / "Catch2" / "nto-aarch64-le").mkdir()
@@ -461,7 +461,7 @@ def test_dependency_port_build_folder_names(tmp_path: Path) -> None:
 
 
 def test_muslflt_found_in_qnx_arch_folder(tmp_path: Path) -> None:
-    from portpilot.deps import muslflt_available
+    from crosscheck.deps import muslflt_available
 
     lib = tmp_path / "aarch64le" / "usr" / "local" / "lib"
     lib.mkdir(parents=True)

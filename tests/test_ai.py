@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from portpilot import ai
-from portpilot import fixes as fx
-from portpilot.diagnostics import parse
-from portpilot.facts import qnx_facts, struct_members, where_declared
-from portpilot.kb import KnowledgeBase
-from portpilot.scaffold import PortSpec
-from portpilot.sdp_index import SdpIndex
+from crosscheck import ai
+from crosscheck import fixes as fx
+from crosscheck.diagnostics import parse
+from crosscheck.facts import qnx_facts, struct_members, where_declared
+from crosscheck.kb import KnowledgeBase
+from crosscheck.scaffold import PortSpec
+from crosscheck.sdp_index import SdpIndex
 
 REPLY = """Here is the fix:
 ```c
@@ -163,7 +163,7 @@ def test_prompt_shows_the_include_block_when_the_excerpt_misses_it(tmp_path: Pat
 
 
 def test_declarations_in_comments_are_not_declarations(qnx_target: Path) -> None:
-    from portpilot.facts import declaring_headers
+    from crosscheck.facts import declaring_headers
 
     p = qnx_target / "usr" / "include" / "libxml" / "xmlmemory.h"
     p.parent.mkdir(parents=True)

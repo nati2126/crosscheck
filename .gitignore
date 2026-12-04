@@ -10,5 +10,5 @@ build/
 # Generated from your local QNX SDP — never commit SDP-derived data
 *.sdpindex.json
 sdp-index*.json
-# PortPilot outputs
-portpilot-out/
+# Crosscheck outputs
+crosscheck-out/
