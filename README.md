@@ -5,6 +5,8 @@
 
 Port Linux C/C++ libraries to QNX 8.0, and find what compiles but is still wrong there.
 
+Demo video (2:29): https://youtu.be/XqhfEwiqFac
+
 > Status: works end to end on real libraries: scan, generate the port, build with qcc,
 > fix, test on a QNX 8.0 target, report.
 >
