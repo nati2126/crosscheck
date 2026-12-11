@@ -265,9 +265,9 @@ ifeq ($(BUILD_TESTING),ON)
 \t@cd build && grep -rh '^add_test' --include=CTestTestfile.cmake . | sed -E 's/^add_test\\([^ ]+ "([^"]+)".*/\\1/' | grep -F "$$(pwd)/" | sort -u | xargs -r -I{{}} cp {{}} $(TEST_DIR)/
 \t@if [ -f $(PROJECT_ROOT)/qnxtests.sh ]; then cp $(PROJECT_ROOT)/qnxtests.sh $(TEST_DIR)/; fi
 \t@[ ! -f $(PROJECT_ROOT)/qnxtests.sh ] || sed -nE 's/^(INVERT=1 )?run .+ [0-9]+ \\.\\/([^ ;]+).*/\\2/p' $(PROJECT_ROOT)/qnxtests.sh | sort -u | \\
-\t  while read b; do [ -e "$(TEST_DIR)/$$b" ] || find build -type f -name "$$b" -perm -u+x | head -n1 | xargs -r -I{{}} cp {{}} $(TEST_DIR)/; done
+\t  while read b; do find build -type f -name "$$b" -perm -u+x | head -n1 | xargs -r -I{{}} cp {{}} $(TEST_DIR)/; done
 \t@find build -name 'lib*.so*' -not -path '*/CMakeFiles/*' -exec cp -P {{}} $(TEST_DIR)/ \\;
-\t@echo Tests, qnxtests.sh and shared libraries installed to $(TEST_DIR)
+{dep_libs}\t@echo Tests, qnxtests.sh and shared libraries installed to $(TEST_DIR)
 endif
 \t@echo Done.
 
@@ -325,8 +325,27 @@ def render_common_mk(spec: PortSpec) -> str:
     lines.append(f"{pad}{args[-1]}")
     out += lines
     out.append("")
-    out.append(_COMMON_TAIL.format(name=spec.name))
+    out.append(_COMMON_TAIL.format(name=spec.name, dep_libs=_dep_lib_copies(spec)))
     return "\n".join(out)
+
+
+# Shared libraries an official dependency port installs, by port name (default: lib<port>*)
+_DEP_LIBS = {"Catch2": "libCatch2*.so*", "googletest": "libgtest*.so* libgmock*.so*"}
+
+
+def _dep_lib_copies(spec: PortSpec) -> str:
+    """Recipe lines that copy the dependency ports' shared libraries into the test folder,
+    so the tests run on a target that has only that folder (build-files#347 review: the
+    README's test steps failed without libCatch2.so; crosscheck's own runner copied the
+    stage's libraries, which hid it). Static-only dependencies match nothing."""
+    out = ""
+    for d in spec.deps:
+        if d == "muslflt":  # static, linked into the programs
+            continue
+        for g in _DEP_LIBS.get(d, f"lib{d}*.so*").split():
+            out += (f"\t@for f in $(INSTALL_ROOT)/$(CPUVARDIR)/$(PREFIX)/lib/{g}; do "
+                    f"[ ! -e \"$$f\" ] || cp -P \"$$f\" $(TEST_DIR)/; done\n")
+    return out
 
 
 def _dep_clone(port: str) -> tuple[str, str]:

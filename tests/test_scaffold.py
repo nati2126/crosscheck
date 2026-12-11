@@ -78,6 +78,24 @@ def test_recipes_are_the_verified_ones_plus_robustness_fixes() -> None:
     assert "-maxdepth" not in diff[2][1] and "CMakeFiles" in diff[2][1]
 
 
+def test_install_always_refreshes_the_test_programs() -> None:
+    # build-files#347 review: a rebuild kept the old unit_tests in the test folder
+    mk = render_common_mk(fmt_spec())
+    loop = [ln for ln in recipes(mk) if ln.startswith("\t  while read b")]
+    assert len(loop) == 1 and '[ -e "$(TEST_DIR)/$$b" ]' not in loop[0]
+
+
+def test_dependency_libraries_go_into_the_test_folder() -> None:
+    # build-files#347 review: the README's test steps failed without libCatch2.so
+    spec = fmt_spec()
+    spec.deps = ["muslflt", "Catch2", "googletest", "cunit"]
+    copies = [ln for ln in recipes(render_common_mk(spec)) if ln.startswith("\t@for f in")]
+    globs = [ln.split("/lib/", 1)[1].split(";", 1)[0] for ln in copies]
+    assert globs == ["libCatch2*.so*", "libgtest*.so*", "libgmock*.so*", "libcunit*.so*"]
+    assert all('[ ! -e "$$f" ] || cp -P "$$f" $(TEST_DIR)/' in ln for ln in copies)
+    assert not [ln for ln in recipes(render_common_mk(fmt_spec())) if "@for f in" in ln]
+
+
 def test_every_qnx_setting_is_commented_with_its_reason() -> None:
     mk = render_common_mk(nng_spec())
     assert "#-DCMAKE_REQUIRED_LIBRARIES=socket: libsocket" in mk
